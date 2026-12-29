@@ -58,7 +58,7 @@ section>.banner{margin:calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,
 .months i{display:flex;flex-direction:column;justify-content:end;height:78px;background:var(--soft);border-radius:8px;overflow:hidden}.months i span{background:var(--c)}.months button>span{color:var(--mute);font-weight:500}
 .months [aria-pressed=true]{background:var(--fill);color:var(--onfill)}.months [aria-pressed=true]>span{color:inherit}
 .item{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) 116px;gap:6px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
-.wa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.wa button.alt{min-height:40px;padding:6px 16px;font-size:16px}.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.months2{display:flex;flex-wrap:wrap;gap:10px 24px;margin:6px 0}.month{position:relative;flex:0 1 270px}.month>span{display:block;font-size:15px}.month>button{width:100%}.cal{position:absolute;z-index:5;top:100%;left:0;margin-top:6px;width:290px;max-width:calc(100vw - 72px);padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 10px 30px #0004}.cal .year{display:flex;gap:8px;margin-bottom:10px}.cal .year button{min-width:44px;padding:0}.cal .twelve{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cal button.alt{min-height:42px;padding:4px;font-size:15px}.cal [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}.wa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.wa button.alt{min-height:40px;padding:6px 16px;font-size:16px}.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
 .pic{display:flex;gap:16px;align-items:center}.pic svg{width:72px;height:72px;border-radius:16px;flex:none}
 .tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:15px;font-weight:700;background:#e3ebe5;color:#2c4439}
 .tag.Accepted{background:#c9efb0;color:#1c4a10}.tag.Submitted{background:#bfe8f7;color:#0b4359}.tag.Returned{background:#ffd9a8;color:#6a3500}.tag.late{background:#c2321a;color:#fff}
@@ -449,8 +449,9 @@ function reminder(x, p, name) {
 
 /* Entered once for each project, then used in every report. */
 const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'Choose one or more people.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
+  ['Duration', 'প্রায়োগিক গবেষণার মেয়াদকাল', 'Choose the month and year when the action research starts and ends. Used in the ministry reports.'],
   ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly and six-monthly reports.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress. You can change or add components at any time, here or in a report.'],
-  ['Duration', 'বাস্তবায়নকাল (শুরু ও শেষ)', 'Used in the ministry reports. Example: জুলাই ২০২৩ - জুন ২০২৭'], ['Category', 'প্রায়োগিক গবেষণার বিষয়শ্রেণি', 'Used in the ministry reports to group the projects.']];
+  ['Category', 'প্রায়োগিক গবেষণার বিষয়শ্রেণি', 'Used in the ministry reports to group the projects.']];
 const infoLeft = x => INFO.filter(f => !x.information[f[0]]).length;
 /* Chooses people from the Faculty tab of the Sheet. The hidden box holds the answer, one person on each line. */
 const people = v => { const l = String(v || '').split('\n').map(s => s.trim()).filter(Boolean); return l.length ? l : ['']; };
@@ -486,11 +487,33 @@ const typedTargets = () => JSON.stringify([...document.querySelectorAll('#target
   const years = JSON.parse(r.dataset.saved); r.querySelectorAll('[data-year]').forEach(i => { years[i.dataset.year] = i.value; });
   return [r.dataset.target || r.querySelector('[data-work]').value, years];
 }));
+/* The duration is kept as words, "জুলাই ২০২৩ - জুন ২০২৭", because the ministry reports print it as it is. */
+const wordsOf = m => `${monthName(m)} ${bnNum(m.slice(0, 4))}`;
+function monthsOf(text) {
+  const names = Object.values(MON), found = String(text || '').normalize('NFC').split(/\s+-\s+/).map(t => {
+    const i = names.findIndex(n => t.trim().startsWith(n.normalize('NFC') + ' ')), y = plain(t).match(/(\d{4})$/);
+    return i >= 0 && y ? y[1] + '-' + String(i + 1).padStart(2, '0') : '';
+  });
+  return found.length === 2 && found[0] && found[1] ? found : ['', ''];
+}
+const monthLabel = v => v ? both(`${Object.keys(MON)[v.slice(5) - 1]} ${v.slice(0, 4)}`, wordsOf(v)) : both('Choose month and year', 'মাস ও বছর বেছে নিন');
+function durationBox(id, label, help, value) {
+  const [a, b] = monthsOf(value), one = (v, en, bn) => `<div class="month" data-v="${v}"><span>${both(en, bn)}</span><button type="button" class="alt" data-act="monthOpen" aria-expanded="false">${monthLabel(v)}</button><div class="cal" hidden></div></div>`;
+  return `<div class="full" id="duration"><b>${label}<span class="only-en" lang="en"> (Duration of the Action Research)</span></b><div class="months2">${one(a, 'Start', 'শুরু')}${one(b, 'End', 'শেষ')}</div>
+  <input type="hidden" id="${id}" name="Duration" value="${esc(value)}">${value && !a ? `<p style="margin:0" translate="no">${esc(value)}</p>` : ''}<span class="opt" style="font-size:14px">${help}</span></div>`;
+}
+function calendar(box, year) {
+  const now = box.dataset.v, first = 1990, last = +D.today.slice(0, 4) + 20; year = Math.min(last, Math.max(first, year));
+  box.querySelector('.cal').innerHTML = `<div class="year"><button type="button" class="alt" data-act="monthYear" data-v="${year - 1}" aria-label="Previous year">‹</button><select aria-label="Year">${Array.from({ length: last - first + 1 }, (_, i) => first + i).map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${lang === 'bn' ? bnNum(y) : y}</option>`).join('')}</select><button type="button" class="alt" data-act="monthYear" data-v="${year + 1}" aria-label="Next year">›</button></div>
+  <div class="twelve">${Object.entries(MON).map(([en, bn], i) => { const v = year + '-' + String(i + 1).padStart(2, '0'); return `<button type="button" class="alt" data-act="monthPick" data-v="${v}" aria-pressed="${v === now}">${both(en.slice(0, 3), bn)}</button>`; }).join('')}</div>`;
+}
+function closeCalendars(but) { document.querySelectorAll('.month').forEach(m => { if (m === but) return; m.querySelector('.cal').hidden = true; m.querySelector('[data-act=monthOpen]').setAttribute('aria-expanded', 'false'); }); }
+
 function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><div class="banner"><div><h1 class="${x.name.length > 40 ? 'long' : ''}">${esc(x.name)}</h1>
   <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p></div>${scene(theme(x.name))}</div>
-  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' || key === 'Duration' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Duration' ? durationBox('i' + i, label, help, x.information[key] || '') : key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   ${targetBox(x)}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
 }
@@ -1253,6 +1276,16 @@ const acts = {
     keepPlace(draw); changed(); toast('Filled in. Please check the figures.');
   },
   personAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', personRow('')); list.lastElementChild.querySelector('select').focus(); },
+  monthOpen: b => {
+    const box = b.closest('.month'), cal = box.querySelector('.cal'), open = cal.hidden; closeCalendars(box);
+    if (open) { const other = [...document.querySelectorAll('.month')].map(m => m.dataset.v).find(Boolean); calendar(box, +(box.dataset.v || other || D.today).slice(0, 4)); }
+    cal.hidden = !open; b.setAttribute('aria-expanded', open);
+  },
+  monthYear: b => { const box = b.closest('.month'), next = b.getAttribute('aria-label'); calendar(box, +b.dataset.v); box.querySelector(`[aria-label="${next}"]`)?.focus(); },
+  monthPick: b => {
+    const box = b.closest('.month'), button = box.querySelector('[data-act=monthOpen]'); box.dataset.v = b.dataset.v; button.innerHTML = monthLabel(b.dataset.v); closeCalendars(); button.focus();
+    const [a, z] = [...document.querySelectorAll('.month')].map(m => m.dataset.v); if (a && z) $('duration').querySelector('[name=Duration]').value = `${wordsOf(a)} - ${wordsOf(z)}`;
+  },
   projectAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', projectRow('')); list.lastElementChild.querySelector('select').focus(); },
   projectRemove: b => { const list = b.closest('.picker').firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = projectRow(''); list.querySelector('select').focus(); },
   personRemove: b => { const box = b.closest('.picker'), list = box.firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = personRow(''); picked(box); list.querySelector('select,input').focus(); },
@@ -1334,6 +1367,8 @@ function canLeave() { if (R && uploading()) { toast('Files are still uploading. 
 
 // The address does not change when the page's own menu item is clicked from inside a report, so say so.
 document.addEventListener('click', e => { const a = e.target.closest('nav a'); if (a && a.hash === location.hash) dispatchEvent(new Event('hashchange')); });
+document.addEventListener('click', e => { if (!e.target.closest('.month') && e.target.isConnected) closeCalendars(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b = e.target.closest?.('.month')?.querySelector('[data-act=monthOpen]'); closeCalendars(); b?.focus(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) busy(b, () => acts[b.dataset.act](b)); });
 main.addEventListener('input', e => {
   if (e.target.matches('.person input')) return picked(e.target.closest('.picker'));
@@ -1345,6 +1380,7 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.matches('.cal select')) { calendar(t.closest('.month'), +t.value); return; }
   if (t.id === 'pickProject' && t.value) return acts.edit({ dataset: { v: t.value } });
   if (t.id === 'ufaculty') { $('uemail').value = t.value; $('uname').value = t.selectedOptions[0].dataset.name || ''; return; }
   if (t.form?.id === 'ministryForm') { if (t.name === 'type') { V.m.type = t.value; V.m.period = ''; } else if (t.name === 'col') V.m.cols = [...t.form.querySelectorAll('[name=col]:checked')].map(c => c.value); else V.m[t.name] = t.type === 'checkbox' ? t.checked : t.name === 'start' ? +t.value : t.value; V.m.data = null; const key = t.id; draw(); $(key)?.focus(); return; }
@@ -1383,6 +1419,9 @@ main.addEventListener('submit', e => {
       const { changed } = await api('saveBudgets', { budgets, revised }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'}. Reports now show ${changed === 1 ? 'it' : 'them'}.`);
     }
     if (e.target.id === 'infoForm') {
+      const [from, to] = [...document.querySelectorAll('.month')].map(m => m.dataset.v);
+      if (!from !== !to) throw new Error('Choose both the start and the end month of the action research.');
+      if (from > to) throw new Error('The end month cannot be before the start month.');
       o['Yearly targets'] = typedTargets();
       await api('saveInformation', { projectId: V.info.id, information: o }); await reload();
       await acts.infoBack(); return toast('Saved. Every new report will use this.');
@@ -1415,7 +1454,9 @@ const BN = {
   'Report': 'প্রতিবেদন', 'Period': 'সময়কাল', 'Which one': 'কোনটি', 'One month': 'এক মাস', 'One quarter': 'এক কোয়ার্টার', 'Six months': 'ছয় মাস', 'Financial year so far': 'চলতি অর্থবছর এ পর্যন্ত', 'Columns': 'কলাম', 'Also use reports that you have not accepted yet': 'এখনো গ্রহণ করেননি এমন প্রতিবেদনও ব্যবহার করুন', 'Make the report': 'প্রতিবেদন তৈরি করুন', 'The report': 'প্রতিবেদন', 'Choose at least one column.': 'অন্তত একটি কলাম বেছে নিন।',
   'Click in the report to correct it. Fill in or delete the yellow parts.': 'সংশোধন করতে প্রতিবেদনের ভেতরে ক্লিক করুন। হলুদ অংশগুলো পূরণ করুন বা মুছে দিন।', 'Download Excel': 'এক্সেল ডাউনলোড', 'Download Word': 'ওয়ার্ড ডাউনলোড',
   'Item-wise progress (খাতভিত্তিক অগ্রগতি)': 'খাতভিত্তিক অগ্রগতি', 'Gram Unnayan progress report (গ্রাম উন্নয়ন)': 'গ্রাম উন্নয়ন অগ্রগতি প্রতিবেদন', "Citizen's Charter (সিটিজেন চার্টার)": 'সিটিজেন চার্টার', 'Economic Survey, Bangla (অর্থনৈতিক সমীক্ষা)': 'অর্থনৈতিক সমীক্ষা, বাংলা', 'Economic Survey, English': 'অর্থনৈতিক সমীক্ষা, ইংরেজি', 'Training (প্রশিক্ষণ)': 'প্রশিক্ষণ', 'Loans and savings (ঋণ ও সঞ্চয়)': 'ঋণ ও সঞ্চয়', 'Budget and physical progress (আর্থিক ও ভৌত অগ্রগতি)': 'আর্থিক ও ভৌত অগ্রগতি', 'Choose the columns yourself': 'নিজে কলাম বেছে নিন',
-  'Used in the ministry reports. Example: জুলাই ২০২৩ - জুন ২০২৭': 'মন্ত্রণালয়ের প্রতিবেদনে ব্যবহৃত হয়। উদাহরণ: জুলাই ২০২৩ - জুন ২০২৭', 'Used in the ministry reports to group the projects.': 'মন্ত্রণালয়ের প্রতিবেদনে প্রকল্পগুলো ভাগ করতে ব্যবহৃত হয়।',
+  'Choose the month and year when the action research starts and ends. Used in the ministry reports.': 'প্রায়োগিক গবেষণা শুরু ও শেষের মাস ও বছর বেছে নিন। মন্ত্রণালয়ের প্রতিবেদনে ব্যবহৃত হয়।', 'Previous year': 'আগের বছর', 'Next year': 'পরের বছর', 'Year': 'বছর',
+  'Choose both the start and the end month of the action research.': 'প্রায়োগিক গবেষণার শুরু ও শেষ দুটি মাসই বেছে নিন।', 'The end month cannot be before the start month.': 'শেষের মাস শুরুর মাসের আগে হতে পারে না।',
+  'Used in the ministry reports to group the projects.': 'মন্ত্রণালয়ের প্রতিবেদনে প্রকল্পগুলো ভাগ করতে ব্যবহৃত হয়।',
   'Project Division, BARD': 'প্রকল্প বিভাগ, বার্ড', 'Project reporting portal': 'প্রকল্প প্রতিবেদন পোর্টাল', 'Project Division': 'প্রকল্প বিভাগ', ', Bangladesh Academy for Rural Development (BARD)': ', বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড)', 'Kotbari, Cumilla, Bangladesh': 'কোটবাড়ী, কুমিল্লা, বাংলাদেশ',
   'Project Division, Bangladesh Academy for Rural Development (BARD)': 'প্রকল্প বিভাগ, বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড)', 'Project Division, Bangladesh Academy for Rural Development (BARD), Kotbari, Cumilla': 'প্রকল্প বিভাগ, বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড), কোটবাড়ী, কুমিল্লা',
   'This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.': 'এটি কোনো সরকারি ওয়েবসাইট নয়। বার্ড, কুমিল্লার চলমান প্রায়োগিক গবেষণার অগ্রগতি প্রতিবেদন সংগ্রহের একটি ওয়েব পোর্টাল।',
@@ -1521,7 +1562,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229070318';
+const BUILD = '20261229104233';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
