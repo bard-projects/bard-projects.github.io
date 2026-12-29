@@ -458,7 +458,7 @@ function board() {
   ${waiting.length && D.today > p.end ? `<p><button class="alt" data-act="remind" data-p="${p.id}">Email a reminder for ${waiting.length} missing report${waiting.length > 1 ? 's' : ''}</button></p>` : ''}
   <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div class="pic">${tile(x.name)}<div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No team emails yet'}</small></div></div>
     <div>${tag(s)}<small>${received(r) ? 'Sent ' + day(r.submittedAt) : r ? 'Last saved ' + day(r.updatedAt) : ''}${r?.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}</small></div>
-    ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}${D.today > p.end && !received(r) ? whatsapp(x, p) : ''}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
+    ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}${!received(r) ? whatsapp(x, p) : ''}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
   <p style="margin-top:20px"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open all answers in Google Sheets</a></p>`;
 }
 
@@ -470,6 +470,10 @@ function whatsapp(x, p) {
 }
 function reminder(x, p, name) {
   const back = reportOf(x, V.type, p)?.status === 'Returned', late = D.today > p.due, site = location.origin + location.pathname;
+  // Before the period ends nobody is late, so the words are only a friendly note of the date.
+  if (D.today < p.end && !back) return lang === 'bn'
+    ? `শ্রদ্ধেয় ${name},\n\n“${x.name}” প্রকল্পের ${WORD[V.type]} প্রতিবেদন (${when(p.label)}) জমা দেওয়ার শেষ তারিখ ${when(day(p.due))}। এখনই খসড়া লেখা শুরু করতে পারেন। জমা দেওয়া যাবে ${when(day(p.end))} থেকে।\n\nপোর্টাল: ${site}\n\nপ্রকল্প বিভাগ, বার্ড`
+    : `Dear ${name},\n\nThis is a reminder that the ${V.type.toLowerCase()} report for “${x.name}” (${p.label}) is due on ${day(p.due)}. You can start the draft now and submit it from ${day(p.end)}.\n\nPortal: ${site}\n\nProject Division, BARD`;
   return lang === 'bn'
     ? `শ্রদ্ধেয় ${name},\n\n“${x.name}” প্রকল্পের ${WORD[V.type]} প্রতিবেদন (${when(p.label)}) ${back ? 'সংশোধনের জন্য ফেরত দেওয়া হয়েছে এবং আবার জমা দেওয়া হয়নি' : 'এখনো জমা দেওয়া হয়নি'}। জমা দেওয়ার শেষ তারিখ ${late ? 'ছিল ' : ''}${when(day(p.due))}।\n\nপোর্টাল: ${site}\n\nপ্রকল্প বিভাগ, বার্ড`
     : `Dear ${name},\n\nThe ${V.type.toLowerCase()} report for “${x.name}” (${p.label}) ${back ? 'was returned for correction and has not been sent again' : 'has not been submitted yet'}. The due date ${late ? 'was' : 'is'} ${day(p.due)}.\n\nPortal: ${site}\n\nProject Division, BARD`;
@@ -2031,7 +2035,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229124230';
+const BUILD = '20261229130741';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
