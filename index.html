@@ -453,11 +453,32 @@ function picked(box) {
   area.value = [...new Set([...box.querySelectorAll('select,input')].map(e => e.value.trim()).filter(v => v && v !== 'other'))].join('\n');
   area.dispatchEvent(new Event('input', { bubbles: true }));
 }
+/* Yearly targets, for the GPMS report. The usual kinds of work and their units come from that report, and others can be added. */
+const TARGETS = [['ঋণ প্রদান', 'লক্ষ টাকা'], ['সমিতি গঠন', 'টি'], ['প্রশিক্ষণ প্রদান', 'জন'], ['মূলধন গঠন', 'লক্ষ টাকা'], ['ভবন নির্মাণ/ভৌত অবকাঠামো', 'টি'], ['সোলার সরবরাহ', 'টি'], ['বজ্র নিরোধক যন্ত্র স্থাপন', 'টি'], ['ঋণ আদায়', 'লক্ষ টাকা']];
+const targetsOf = x => { try { return JSON.parse(x.information['Yearly targets'] || '[]'); } catch { return []; } };
+const threeYears = y => [y, y + 1, y + 2], shortYear = y => y + '-' + String(y + 1).slice(2);
+const targetYear = () => julyOf(D.today.slice(0, 7));
+function targetRow(name, unit, saved, own) {
+  const cell = y => `<td class="num" data-l="${bnNum(shortYear(y))}"><input data-year="${y}" maxlength="60" value="${esc(saved[y])}" aria-label="${esc(name || 'অন্যান্য কাজ')}, ${bnNum(shortYear(y))}"></td>`;
+  return `<tr data-target="${own ? '' : esc(name)}" data-saved="${esc(JSON.stringify(saved))}"><td>${own ? `<input data-work maxlength="150" value="${esc(name)}" placeholder="অন্যান্য কাজের নাম (একক)" aria-label="অন্যান্য কাজের নাম (একক)">` : `${name} (${unit})`}</td>${threeYears(targetYear()).map(cell).join('')}</tr>`;
+}
+function targetBox(x) {
+  const have = targetsOf(x), named = TARGETS.map(t => t[0]), others = have.filter(r => !named.includes(r[0]));
+  return `<details class="fold full" id="targets" ${have.length ? 'open' : ''}><summary translate="no">বছরভিত্তিক লক্ষ্যমাত্রা (প্রযোজ্য ক্ষেত্রে)</summary><div><p class="opt" style="font-size:14px">Optional. Used in the GPMS report. Leave a box empty if the work does not apply to your project.</p>
+  <table class="stack" translate="no"><thead><tr><th>কাজের ধরন (একক)</th>${threeYears(targetYear()).map(y => `<th>${bnNum(shortYear(y))}</th>`).join('')}</tr></thead><tbody>${TARGETS.map(([n, u]) => targetRow(n, u, have.find(r => r[0] === n)?.[1] || {})).join('')}${[...others, ['', {}]].map(r => targetRow(r[0], '', r[1], true)).join('')}</tbody></table>
+  <button type="button" class="alt" data-act="addTarget" style="margin-top:8px">Add a row</button></div></details>`;
+}
+/* Targets of years that are not on the page stay as they were. */
+const typedTargets = () => JSON.stringify([...document.querySelectorAll('#targets tbody tr')].map(r => {
+  const years = JSON.parse(r.dataset.saved); r.querySelectorAll('[data-year]').forEach(i => { years[i.dataset.year] = i.value; });
+  return [r.dataset.target || r.querySelector('[data-work]').value, years];
+}));
 function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><div class="banner"><div><h1 class="${x.name.length > 40 ? 'long' : ''}">${esc(x.name)}</h1>
   <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p></div>${scene(theme(x.name))}</div>
   <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' || key === 'Duration' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  ${targetBox(x)}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
 }
 
@@ -651,11 +672,24 @@ const MAKE = {
     <p>BARD implemented ${ask('number')} short and long-term training programmes in the ${y} fiscal year, in which ${ask('total')} trainees, including ${ask('men')} men and ${ask('women')} women, participated.</p>${got < list.length ? `<p>Note: based on reports from ${got} of ${list.length} action research projects.</p>` : ''}
     <p>Director (Project)</p>`;
   } },
+  gpms: { name: 'GPMS three-year targets (জিপিএমএস)', wide: true, page: list => {
+    const years = threeYears(V.m.start || targetYear());
+    return `<p class="c"><b>সরকারি কর্মসম্পাদন পরিবীক্ষণ পদ্ধতি<br>৩ বছর মেয়াদি পরিকল্পনা</b></p><p class="c">‘বার্ড, কুমিল্লা’র চলমান ${ask('এডিপিভুক্ত')} প্রকল্পের আওতায় সুফলভোগী সদস্যদের আর্থসামাজিক অবস্থার উন্নয়ন কার্যক্রম’ সংক্রান্ত প্রতিবেদন</p>
+    <table data-w="6,25,23,23,23"><thead><tr><th>ক্রঃ নং</th><th>প্রকল্পের নাম</th><th colspan="3">বছরভিত্তিক লক্ষ্যমাত্রা</th></tr><tr><th></th><th></th>${years.map(y => `<th>${bnNum(shortYear(y))}</th>`).join('')}</tr></thead>
+    <tbody>${list.map((x, i) => `<tr>${td(count(i + 1))}${td(`${quoted(x)} শীর্ষক প্রকল্প<br>বাস্তবায়নকারী সংস্থা: বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড), কুমিল্লা`)}${years.map(y => td(points(targetLines(x, y)))).join('')}</tr>`).join('') || `<tr><td colspan="5">${ask('কোনো প্রকল্পের বছরভিত্তিক লক্ষ্যমাত্রা দেওয়া হয়নি')}</td></tr>`}</tbody></table>`;
+  } },
   training: { name: 'Training (প্রশিক্ষণ)', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণার আওতায় প্রশিক্ষণ, সেমিনার ও কর্মশালা সংক্রান্ত প্রতিবেদন', () => ['train', 'train_women', 'train_men', 'train_all', 'seminar', 'seminar_all', 'workshop', 'workshop_all'], byTrade) },
   loans: { name: 'Loans and savings (ঋণ ও সঞ্চয়)', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণার আওতায় ঋণ প্রদান, আদায় ও সঞ্চয় সংক্রান্ত প্রতিবেদন', () => ['lentTo', 'lent', 'repaidBy', 'repaid', 'savedBy', 'saved', 'owed']) },
   money: { name: 'Budget and physical progress (আর্থিক ও ভৌত অগ্রগতি)', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণাসমূহের আর্থিক ও ভৌত অগ্রগতি প্রতিবেদন', () => ['budget', 'plan', 'spent', 'planShare', 'since', 'sinceShare', 'done']) },
   own: { name: 'Choose the columns yourself', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণাসমূহের অগ্রগতি সংক্রান্ত প্রতিবেদন', () => V.m.cols) },
 };
+/* One project's targets for one year. A kind of work without a target does not apply, and 0 stays 0. */
+function targetLines(x, y) {
+  const have = targetsOf(x), of = name => have.find(r => r[0] === name)?.[1][y];
+  const say = (v, unit) => !v ? 'প্রযোজ্য নয়' : !/^\d+(\.\d+)?$/.test(plain(v)) ? esc(v) : bnNum(plain(v)) + (unit === 'টি' ? 'টি' : unit ? ' ' + unit : '');
+  return [...TARGETS.map(([n, unit]) => `${n}: ${say(of(n), unit)}`), ...have.filter(r => !TARGETS.some(t => t[0] === r[0])).map(r => `${esc(r[0])}: ${say(r[1][y], '')}`)];
+}
+const withTargets = () => D.projects.filter(x => x.active && targetsOf(x).some(r => threeYears(V.m.start || targetYear()).some(y => r[1][y])));
 function facts(list) {
   const t = id => totals(list, COLUMNS.find(c => c[0] === id)) || 0;
   return `প্রায়োগিক গবেষণাসমূহের আওতায় ${count(t('train'))}টি প্রশিক্ষণ কোর্সে ${count(t('train_men'))} জন পুরুষ এবং ${count(t('train_women'))} জন নারীসহ মোট ${count(t('train_all'))} জন প্রশিক্ষণার্থী অংশগ্রহণ করেছেন। সুফলভোগীদের মাঝে ${amount(t('lent'))} লক্ষ টাকা ঋণ প্রদান, ${amount(t('repaid'))} লক্ষ টাকা ঋণ আদায় এবং ${amount(t('saved'))} লক্ষ টাকা সঞ্চয় জমা হয়েছে।`;
@@ -665,9 +699,9 @@ function ministryPage() {
   const m = V.m, p = chosen(), kinds = [['Monthly', 'One month'], ['Quarterly', 'One quarter'], ['Six-monthly', 'Six months'], ['Year', 'Financial year so far']];
   const pick = (name, label, list, now) => `<label for="m-${name}">${label}<select id="m-${name}" name="${name}">${list.map(([v, t]) => `<option value="${esc(v)}" ${v === now ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   return `<h1>Ministry reports</h1><p class="mute">Choose a report and a period. The portal fills it in from the reports the projects sent, and you can correct it before you download it.</p>
-  <form class="box" id="ministryForm">${pick('kind', 'Report', Object.entries(MAKE).map(([id, r]) => [id, r.name]), m.kind)}${pick('type', 'Period', kinds, m.type)}${pick('period', 'Which one', periodsFor(m.type).map(q => [q.id, q.label]), p.id)}
+  <form class="box" id="ministryForm">${pick('kind', 'Report', Object.entries(MAKE).map(([id, r]) => [id, r.name]), m.kind)}${m.kind === 'gpms' ? pick('start', 'Years', [0, 1].map(n => targetYear() + n).map(y => [y, `${shortYear(y)} to ${shortYear(y + 2)}`]), m.start || targetYear()) : pick('type', 'Period', kinds, m.type) + pick('period', 'Which one', periodsFor(m.type).map(q => [q.id, q.label]), p.id)}
   ${m.kind === 'own' ? `<fieldset class="full" style="border:0;padding:0;margin:0"><legend style="font-weight:600">Columns</legend><div class="checks" translate="no">${COLUMNS.map(c => `<label><input type="checkbox" id="c-${c[0]}" name="col" value="${c[0]}" ${m.cols.includes(c[0]) ? 'checked' : ''}> ${c[1]}</label>`).join('')}</div></fieldset>` : ''}
-  <div class="full checks" style="display:block"><label><input type="checkbox" id="m-waiting" name="waiting" ${m.waiting ? 'checked' : ''}> <span>Also use reports that you have not accepted yet</span></label></div>
+  ${m.kind === 'gpms' ? '<p class="full mute">This report uses the yearly targets on each project’s information page.</p>' : `<div class="full checks" style="display:block"><label><input type="checkbox" id="m-waiting" name="waiting" ${m.waiting ? 'checked' : ''}> <span>Also use reports that you have not accepted yet</span></label></div>`}
   <div class="full"><button>Make the report</button></div></form>${m.data ? `<div class="hint" id="mnotes"></div>
   <div class="paper sheet" id="msheet" contenteditable="true" spellcheck="false" translate="no" lang="bn" role="textbox" aria-multiline="true" aria-label="The report"></div>
   <div class="bar"><span>Click in the report to correct it. Fill in or delete the yellow parts.</span>${MAKE[m.kind].excel ? '<button class="alt" data-act="mexcel">Download Excel</button>' : ''}<button data-act="mword">Download Word</button></div>` : ''}`;
@@ -675,11 +709,18 @@ function ministryPage() {
 async function makeReport() {
   const p = chosen();
   if (V.m.kind === 'own' && !V.m.cols.length) return toast('Choose at least one column.');
-  V.m.period = p.id; V.m.data = await api('figures', { first: p.first, last: p.last, waiting: V.m.waiting }); draw();
+  if (V.m.kind !== 'gpms') V.m.period = p.id;
+  V.m.data = V.m.kind === 'gpms' ? { reports: [], unread: 0 } : await api('figures', { first: p.first, last: p.last, waiting: V.m.waiting }); draw();
   $('mnotes').scrollIntoView({ block: 'start' });
 }
 /* Fills in the page, and lists above it whatever would make its totals wrong. */
 function paper() {
+  if (V.m.kind === 'gpms') {
+    const list = withTargets(), bare = D.projects.filter(x => x.active && !list.includes(x));
+    $('msheet').innerHTML = MAKE.gpms.page(list);
+    $('mnotes').innerHTML = `<p><b>${list.length} of ${list.length + bare.length} projects are in this report.</b></p>${bare.length ? `<details><summary>No yearly targets, so left out: ${bare.length}</summary><ul>${bare.map(x => `<li><button type="button" class="link" data-act="info" data-id="${esc(x.id)}" translate="no">${esc(x.name)}</button></li>`).join('')}</ul></details>` : ''}`;
+    return;
+  }
   const p = chosen(), had = id => V.m.data.reports.some(r => r.projectId === id);
   const list = D.projects.filter(x => (x.active && x.from <= p.last) || had(x.id)).map(x => figures(x, p)), names = l => l.map(f => `<li translate="no">${esc(f.x.name)}</li>`).join('');
   $('msheet').innerHTML = MAKE[V.m.kind].page(list, p);
@@ -692,7 +733,7 @@ function paper() {
 }
 
 /* ---------- Word and Excel files, made in the browser ---------- */
-const fileName = () => (MAKE[V.m.kind].name.replace(/\s*\(.*\)/, '') + ' - ' + chosen().label).replace(/[\\/:*?"<>|]/g, '');
+const fileName = () => (MAKE[V.m.kind].name.replace(/\s*\(.*\)/, '') + ' - ' + (V.m.kind === 'gpms' ? `${shortYear(V.m.start || targetYear())} to ${shortYear((V.m.start || targetYear()) + 2)}` : chosen().label)).replace(/[\\/:*?"<>|]/g, '');
 function saveAs(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); }
 const xml = v => String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', OFFICE = 'http://schemas.openxmlformats.org/', REL = OFFICE + 'officeDocument/2006/relationships';
@@ -1192,6 +1233,7 @@ const acts = {
     await leave(); if (R) await reload();
     R = null; V.info = { id: b.dataset.id, report }; store.set('open', null); draw(); scrollTo(0, 0);
   },
+  addTarget: () => { const body = document.querySelector('#targets tbody'); body.insertAdjacentHTML('beforeend', targetRow('', '', {}, true)); body.lastElementChild.querySelector('input').focus(); },
   infoBack: async () => { const r = V.info.report; V.info = null; if (r) return openReport(...r); draw(); scrollTo(0, 0); },
   slide: b => { $('reel').dataset.held = 1; slide(+b.dataset.v); },
   read: b => { V.read = b.dataset.id; V.sure = false; draw(); scrollTo(0, 0); },
@@ -1264,7 +1306,7 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
-  if (t.form?.id === 'ministryForm') { if (t.name === 'type') { V.m.type = t.value; V.m.period = ''; } else if (t.name === 'col') V.m.cols = [...t.form.querySelectorAll('[name=col]:checked')].map(c => c.value); else V.m[t.name] = t.type === 'checkbox' ? t.checked : t.value; V.m.data = null; const key = t.id; draw(); $(key)?.focus(); return; }
+  if (t.form?.id === 'ministryForm') { if (t.name === 'type') { V.m.type = t.value; V.m.period = ''; } else if (t.name === 'col') V.m.cols = [...t.form.querySelectorAll('[name=col]:checked')].map(c => c.value); else V.m[t.name] = t.type === 'checkbox' ? t.checked : t.name === 'start' ? +t.value : t.value; V.m.data = null; const key = t.id; draw(); $(key)?.focus(); return; }
   if (t.dataset.q === 'reporter' && t.value === 'other') {
     R.answers.reporter = ''; t.outerHTML = `<input id="${t.id}" data-q="reporter" aria-required="true" placeholder="Name, designation, office">`; $('f-reporter').focus();
   }
@@ -1300,6 +1342,7 @@ main.addEventListener('submit', e => {
       const { changed } = await api('saveBudgets', { budgets, revised }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'}. Reports now show ${changed === 1 ? 'it' : 'them'}.`);
     }
     if (e.target.id === 'infoForm') {
+      o['Yearly targets'] = typedTargets();
       await api('saveInformation', { projectId: V.info.id, information: o }); await reload();
       await acts.infoBack(); return toast('Saved. Every new report will use this.');
     }
@@ -1318,6 +1361,9 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'GPMS three-year targets (জিপিএমএস)': 'জিপিএমএস: তিন বছরের লক্ষ্যমাত্রা', 'Years': 'অর্থবছর', 'This report uses the yearly targets on each project’s information page.': 'এই প্রতিবেদনে প্রতিটি প্রকল্পের তথ্য পাতায় দেওয়া বছরভিত্তিক লক্ষ্যমাত্রা ব্যবহৃত হয়।',
+  'Optional. Used in the GPMS report. Leave a box empty if the work does not apply to your project.': 'ঐচ্ছিক। জিপিএমএস প্রতিবেদনে ব্যবহৃত হয়। কাজটি আপনার প্রকল্পে প্রযোজ্য না হলে ঘর খালি রাখুন।',
+  'Write the name of the work for each yearly target.': 'প্রতিটি লক্ষ্যমাত্রার জন্য কাজের নাম লিখুন।', 'The yearly targets could not be read. Reload the page and try again.': 'লক্ষ্যমাত্রা পড়া যায়নি। পাতাটি আবার লোড করে চেষ্টা করুন।',
   'Ministry reports': 'মন্ত্রণালয়ের প্রতিবেদন', 'Choose a report and a period. The portal fills it in from the reports the projects sent, and you can correct it before you download it.': 'প্রতিবেদন ও সময়কাল বেছে নিন। প্রকল্পগুলোর পাঠানো প্রতিবেদন থেকে পোর্টাল এটি পূরণ করবে, ডাউনলোডের আগে আপনি সংশোধন করতে পারবেন।',
   'Report': 'প্রতিবেদন', 'Period': 'সময়কাল', 'Which one': 'কোনটি', 'One month': 'এক মাস', 'One quarter': 'এক কোয়ার্টার', 'Six months': 'ছয় মাস', 'Financial year so far': 'চলতি অর্থবছর এ পর্যন্ত', 'Columns': 'কলাম', 'Also use reports that you have not accepted yet': 'এখনো গ্রহণ করেননি এমন প্রতিবেদনও ব্যবহার করুন', 'Make the report': 'প্রতিবেদন তৈরি করুন', 'The report': 'প্রতিবেদন', 'Choose at least one column.': 'অন্তত একটি কলাম বেছে নিন।',
   'Click in the report to correct it. Fill in or delete the yellow parts.': 'সংশোধন করতে প্রতিবেদনের ভেতরে ক্লিক করুন। হলুদ অংশগুলো পূরণ করুন বা মুছে দিন।', 'Download Excel': 'এক্সেল ডাউনলোড', 'Download Word': 'ওয়ার্ড ডাউনলোড',
@@ -1365,6 +1411,7 @@ const BN = {
 };
 /* Sentences with a name, a date or a number in them. */
 const DAY = '\\d{1,2} [A-Z][a-z]+ \\d{4}', SAY = [
+  [/^No yearly targets, so left out: (\d+)$/, a => 'বছরভিত্তিক লক্ষ্যমাত্রা নেই, তাই বাদ: ' + bnNum(a)], [/^(\d{4}-\d\d) to (\d{4}-\d\d)$/, (a, b) => `${bnNum(a)} থেকে ${bnNum(b)}`],
   [/^(\d+) of (\d+) projects are in this report\.$/, (a, b) => `${bnNum(b)}টি প্রকল্পের মধ্যে ${bnNum(a)}টি এই প্রতিবেদনে আছে।`], [/^(\d+) more reports? (?:is|are) waiting for your review and not counted\.$/, a => `আরও ${bnNum(a)}টি প্রতিবেদন আপনার পর্যালোচনার অপেক্ষায় আছে, গণনা করা হয়নি।`],
   [/^No report for this period: (\d+)$/, a => 'এই সময়ের প্রতিবেদন নেই: ' + bnNum(a)], [/^Some months are missing: (\d+)$/, a => 'কিছু মাসের তথ্য নেই: ' + bnNum(a)], [/^Spent more than the budget, please check: (\d+)$/, a => 'বাজেটের চেয়ে বেশি ব্যয়, মিলিয়ে দেখুন: ' + bnNum(a)],
   [/^Events not marked as training, seminar or workshop, so not counted: (\d+)$/, a => 'প্রশিক্ষণ, সেমিনার বা কর্মশালা চিহ্নিত নয়, তাই গণনা করা হয়নি: ' + bnNum(a)], [/^Duration or category missing in the project information: (\d+)$/, a => 'প্রকল্পের তথ্যে মেয়াদ বা বিষয়শ্রেণি নেই: ' + bnNum(a)], [/^Financial year (\d{4}-\d{4})$/, a => 'অর্থবছর ' + bnNum(a)],
@@ -1427,7 +1474,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229042111';
+const BUILD = '20261229051324';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
