@@ -113,6 +113,7 @@ button.g-bar{position:absolute;top:11px;height:34px;min-height:0;padding:0;borde
 @media(max-width:700px){.g-in{--name:128px;--w:32px}button.g-name{font-size:14px;padding:8px}.g-name small{font-size:12px}.g-top label{margin-left:0}}
 @media(prefers-reduced-motion:reduce){button.g-bar,.g-bar>b,.g-meter i{transition:none}}
 .money-row{grid-template-columns:minmax(0,1.7fr) minmax(0,2fr) auto}.money-row .g-meter{margin:8px 0 6px}.money-row small{display:block}@media(max-width:700px){.money-row{grid-template-columns:minmax(0,1fr)}}
+.todo{padding-left:20px}.todo li{margin:0 0 10px}.todo .link{text-align:left}
 .hint.limit{margin-top:12px}.hint.limit.over{background:#fde3df;color:#7a1408;border-left:5px solid #c0301c}
 .import h3{margin-bottom:6px}.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin:0 0 14px}.pickm{display:flex;gap:12px;align-items:center;background:#fff;color:#0f3444;border:2px solid #9ccfe3;border-radius:12px;padding:10px 14px;cursor:pointer}.pickm:has(:checked){border-color:#0b6186;background:#d3edf8}.pickm.off{opacity:.65;cursor:default;border-style:dashed;background:none;color:inherit}.pickm small{display:block}.again{display:flex;gap:10px;align-items:center;margin:0 0 12px}.last{opacity:.95}.last summary{font-weight:400}
 [data-look=dark] .pickm:not(.off){background:#0d2733;color:#d5eefa;border-color:#3b6c80}[data-look=dark] .pickm:has(:checked){background:#17506a;border-color:#7fd0f0}
@@ -1442,6 +1443,44 @@ function refuseCost(t) {
   t.value = was; rowsOf(q)[t.dataset.r][t.dataset.c] = was; retotal(q); changed();
   const box = $(`f-${q.id}-m`); box.hidden = false; box.classList.add('over'); box.innerHTML = `<b>${esc(text)}</b> ${duo('The amount was taken out again.', 'অঙ্কটি বাদ দেওয়া হয়েছে।')}`; toast(text);
 }
+/* One press for the yes/no questions nobody has answered. A question where an earlier report says yes is left to the team. */
+const openYesNo = () => R.questions.filter(q => q.type === 'Choice' && q.options.join() === 'হ্যাঁ,না' && isBlank(R.answers[q.id]) && suggested(q) !== 'হ্যাঁ');
+function nothingBox() {
+  if (!R.canEdit || !openYesNo().length) return '';
+  return `<div class="hint" id="nothing"><p>${duo('No training, loans, meetings or other activities this time? Answer “No” to all the yes/no questions at once. You can still change any of them.', 'এবার কোনো প্রশিক্ষণ, ঋণ, সভা বা অন্য কার্যক্রম হয়নি? হ্যাঁ/না প্রশ্নগুলোর উত্তর একবারেই “না” দিন। পরে যেকোনোটি বদলাতে পারবেন।')}</p><button type="button" class="alt" data-act="nothing">${duo('Nothing to report', 'জানানোর মতো কিছু নেই')}</button></div>`;
+}
+/* What the server would send back, listed before the team presses Submit. The server still has the last word. */
+function missing() {
+  const need = [], maybe = [], known = (D.projects.find(p => p.id === R.projectId)?.information.Components || '').split('\n').map(nameKey);
+  R.questions.filter(shown).forEach(q => {
+    const add = (en, bn) => need.push([q, en, bn]), v = R.answers[q.id];
+    if (R.errors[q.id]) return need.push([q, R.errors[q.id]]);
+    if (q.type === 'Table') {
+      const at = q.columns.findIndex(c => c.component), rows = (v || []).map((r, i) => [r, i]).filter(([r]) => r.some((x, j) => String(x ?? '').trim() && (j !== at || !known.includes(nameKey(x)))));
+      if (!rows.length) return q.required ? add('Fill in at least one row.') : maybe.push(q);
+      const cell = q.columns.findIndex(c => c.kind === 'percent'), u = R.running?.id === q.id ? R.running : null, no = cell < 0 ? null : rows.find(([r]) => !plain(r[cell])), old = u && rows.find(([r, i]) => !plain(r[u.total]) && !sinceJuly(R.answers[q.id], i));
+      if (no) return add(`Row ${no[1] + 1}: enter how much of the work is complete, from 0 to 100, under "${q.columns[cell].label}".`);
+      if (old) return add(`Row ${old[1] + 1}: enter the total spent since July. The portal has no earlier report to add it up from.`);
+      const over = overBudget(q)?.text; if (over) add(over); return;
+    }
+    if (!isBlank(v)) return;
+    if (q.carry === 'Project budget') return add('Project Division has not entered the approved budget yet. Please ask them to add it.');
+    if (q.id === 'loans_outstanding' && R.answers.loans_any === 'হ্যাঁ') return add('This is needed when there are loans or savings. Write 0 if no loan is unpaid.');
+    if (q.required) add('This is needed.'); else if (q.carry !== 'Project revised budget') maybe.push(q);
+  });
+  return { need, maybe };
+}
+function checkList() {
+  const { need, maybe } = missing(), n = need.length, go = (q, why) => `<li><button type="button" class="link" data-act="goto" data-q="${esc(q.id)}">${esc(lonely(q) ? q.section : q.label)}</button>${why ? `<div class="mute">${esc(why)}</div>` : ''}</li>`;
+  return `${n ? `<p><b>${duo(n === 1 ? '1 answer is still needed. Press it to go there.' : `${n} answers are still needed. Press one to go there.`, `${bnNum(n)}টি উত্তর এখনো বাকি। চাপ দিলে সেই প্রশ্নে যাবেন।`)}</b></p><ul class="todo">${need.map(([q, why]) => go(q, why)).join('')}</ul>` : `<p><b>${duo('All needed answers are filled in.', 'প্রয়োজনীয় সব উত্তর দেওয়া হয়েছে।')}</b></p>`}
+  ${maybe.length || !R.files.length ? `<details><summary>${duo('Left empty, but not required', 'খালি আছে, তবে বাধ্যতামূলক নয়')}</summary><ul class="todo">${maybe.map(q => go(q)).join('')}${R.files.length ? '' : `<li>${duo('Photos, videos and documents', 'ছবি, ভিডিও ও নথি')}</li>`}</ul></details>` : ''}`;
+}
+function recheck() {
+  const box = $('check'); if (!box || !R?.canEdit) return;
+  const open = box.querySelector('details')?.open; box.innerHTML = checkList(); if (open && box.querySelector('details')) box.querySelector('details').open = true;
+  if ($('nothing') && !openYesNo().length) $('nothing').remove();
+}
+function goTo(q) { const el = $('f-' + q.id + '-q'); el.scrollIntoView({ block: 'center' }); (el.querySelector('input,select,textarea') || el).focus({ preventScroll: true }); }
 /* Says when typed totals and earlier reports disagree. Silent while some months are missing. */
 function differs(q) {
   const v = suggested(q); if (!v || q.type !== 'Table' || R.earlier.missing.length || isBlank(R.answers[q.id])) return '';
@@ -1568,7 +1607,7 @@ function filesHtml() {
   const going = U.map(u => `<div class="file" id="${u.uid}"><b>${esc(u.file.name)}</b>${u.error ? `<p class="red">${esc(u.error)}</p><button class="link" data-act="retry" data-id="${u.uid}">Try again</button><button class="link" data-act="drop" data-id="${u.uid}">Remove</button>` : `<div class="mute">${u.done ? 'Uploading, ' + Math.floor(u.done / u.file.size * 100) + '%' : 'Waiting'}</div><progress max="${u.file.size}" value="${u.done}"></progress>`}</div>`);
   return list.concat(going).join('') || (R.canEdit ? '' : '<p class="mute">No files were added.</p>');
 }
-function drawFiles() { if (R && $('files')) $('files').innerHTML = filesHtml(); }
+function drawFiles() { if (R && $('files')) { $('files').innerHTML = filesHtml(); recheck(); } }
 
 const keepPlace = work => { const y = scrollY; work(); scrollTo(0, y); };
 function reportPage() {
@@ -1583,16 +1622,18 @@ function reportPage() {
   ${R.canEdit ? `<p class="mute">${R.carried ? 'Details that rarely change, and the plan from your last report, are filled in for you. Please check them. ' : ''}Questions marked <span class="star">*</span> must be answered. You can type numbers in Bangla or English.</p>` : ''}
   ${R.canEdit ? `<details class="fold"><summary>How to fill in this report</summary>${reportGuide(R.type)}</details>` : ''}
   ${importBox()}
+  ${nothingBox()}
   ${sections.map((s, i) => `<section>${part(R.questions.find(q => q.section === s).id, i, `${esc(s || 'Report')}${R.canEdit && R.questions.some(q => q.section === s && lonely(q) && q.required) ? star({ required: true }) : ''}`)}${R.questions.filter(q => q.section === s).map(R.canEdit ? field : answer).join('')}</section>`).join('')}
   <section>${part('files', sections.length, 'Photos, videos and documents')}
   ${R.canEdit ? `<p class="mute">Up to ${D.maxFileMb} MB each. Keep this page open until uploads finish.</p><p><label class="btn" for="pick">Add files</label><input id="pick" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></p>` : ''}
   <div class="files" id="files">${filesHtml()}</div></section>
+  ${R.canEdit ? `<section id="checks"><h2>${duo('Before you submit', 'জমা দেওয়ার আগে')}</h2><div id="check">${checkList()}</div></section>` : ''}
   ${R.canEdit ? `<div class="bar"><span id="saved">${R.base ? 'Draft saved' : 'Saves as you type'}</span><button class="alt" data-act="save">Save draft</button>${D.today < R.period.end ? `<button disabled>Submit from ${day(R.period.end)}</button>` : '<button data-act="submit">Submit report</button>'}</div>` : ''}
   ${review || reopen ? `<section><h2>${review ? 'Your review' : 'Need a change?'}</h2><div class="q"><label for="rnote">Note to the project management team ${review ? '<span class="opt">(needed if you return it)</span>' : ''}</label><textarea id="rnote"></textarea></div><div class="row">${review ? '<button data-act="review" data-v="Accepted">Accept report</button>' : ''}<button class="alt" data-act="review" data-v="Returned">Return and email the team</button></div></section>` : ''}`;
 }
 
 const say = t => { if ($('saved')) $('saved').textContent = t; };
-function changed() { dirty = true; say('Not saved yet'); clearTimeout(saveTimer); saveTimer = setTimeout(() => save().catch(() => {}), 3000); }
+function changed() { recheck(); dirty = true; say('Not saved yet'); clearTimeout(saveTimer); saveTimer = setTimeout(() => save().catch(() => {}), 3000); }
 /** One save at a time. Anything typed during a save goes out in the next one. */
 async function save() {
   clearTimeout(saveTimer);
@@ -1731,9 +1772,12 @@ const acts = {
     toast(`${r.sent} reminder${r.sent === 1 ? '' : 's'} sent.` + (r.failed ? ` ${r.failed} could not be sent.` : ''));
   },
   save: async () => { dirty = true; await save(); },
+  nothing: () => { const list = openYesNo(); list.forEach(q => { R.answers[q.id] = 'না'; delete R.errors[q.id]; }); keepPlace(draw); changed(); toast('Answered “No” to all open yes/no questions.'); },
+  goto: b => goTo(R.questions.find(q => q.id === b.dataset.q)),
   submit: async () => {
     if (uploading()) return toast('Files are still uploading. Submit when they finish.');
     if (U.length) return toast('Some files did not upload. Try them again or remove them first.');
+    if (missing().need.some(([q]) => !R.errors[q.id])) { recheck(); $('checks').scrollIntoView({ block: 'center' }); return toast('Some answers are still needed. See the list.'); }
     clearTimeout(saveTimer); while (saving) await saving.catch(() => {});
     say('Submitting…');
     try {
@@ -1744,7 +1788,7 @@ const acts = {
       if (!R) throw e;
       R.errors = e.fields || {}; draw(); say('Not submitted');
       const first = R.questions.find(q => R.errors[q.id]);
-      if (first) { const el = $('f-' + first.id + '-q'); el.scrollIntoView({ block: 'center' }); el.querySelector('input,select,textarea')?.focus({ preventScroll: true }); }
+      if (first) goTo(first);
       throw e;
     }
   },
@@ -1886,7 +1930,7 @@ const BN = {
   'This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.': 'এটি কোনো সরকারি ওয়েবসাইট নয়। বার্ড, কুমিল্লার চলমান প্রায়োগিক গবেষণার অগ্রগতি প্রতিবেদন সংগ্রহের একটি ওয়েব পোর্টাল।',
   'Green': 'সবুজ', 'Light': 'উজ্জ্বল', 'Dark': 'গাঢ়', 'Colours': 'রং', 'Pages': 'পাতা', 'Loading…': 'লোড হচ্ছে…', 'Loading your reports…': 'আপনার প্রতিবেদন লোড হচ্ছে…', 'Loading sign-in…': 'সাইন ইন লোড হচ্ছে…', 'Signing you in…': 'সাইন ইন হচ্ছে…',
   'Send your project reports in one place': 'এক জায়গা থেকেই প্রকল্পের প্রতিবেদন পাঠান', 'Sign in with the Google email the Project Division has approved for you.': 'প্রকল্প বিভাগ আপনার যে গুগল ইমেইল অনুমোদন করেছে, সেটি দিয়ে সাইন ইন করুন।', 'The portal did not open': 'পোর্টাল খোলা যায়নি', 'Try again': 'আবার চেষ্টা করুন',
-  'Home': 'হোম', 'Copied. Please change what is different this time.': 'আনা হয়েছে। এবার যা আলাদা তা বদলে নিন।', 'Nothing new to import. The answers are already filled in.': 'নতুন কিছু আনার নেই। উত্তরগুলো আগেই পূরণ করা আছে।', 'Imported. Please check the figures and add what is missing.': 'তথ্য আনা হয়েছে। সংখ্যাগুলো মিলিয়ে দেখুন এবং যা বাকি আছে তা লিখুন।', 'The report is as it was before the import.': 'প্রতিবেদনটি তথ্য আনার আগের অবস্থায় ফিরেছে।', 'Choose at least one report to import from.': 'তথ্য আনতে অন্তত একটি প্রতিবেদন বেছে নিন।', 'This report can no longer be changed.': 'এই প্রতিবেদন আর বদলানো যাবে না।', 'Work plans': 'কর্মপরিকল্পনা', 'Work plan (Gantt chart)': 'কর্মপরিকল্পনা (গ্যান্ট চার্ট)', 'A work plan can have up to 80 activities.': 'একটি কর্মপরিকল্পনায় সর্বোচ্চ ৮০টি কাজ রাখা যায়।', 'Removed. Press Undo to bring it back.': 'মুছে ফেলা হয়েছে। ফিরিয়ে আনতে “আগের অবস্থা” চাপুন।', 'One of the activities is not valid. Reload the page and try again.': 'একটি কাজের তথ্য সঠিক নয়। পাতাটি আবার খুলে চেষ্টা করুন।', 'This work plan is too long to save. Shorten the names of the activities.': 'কর্মপরিকল্পনাটি সংরক্ষণের জন্য বেশি বড়। কাজের নামগুলো ছোট করুন।', 'Someone else changed this work plan. Their version is shown now, so please make your last change again.': 'অন্য কেউ এই কর্মপরিকল্পনা বদলেছেন। এখন তাঁর সংস্করণটি দেখানো হচ্ছে, তাই আপনার শেষ পরিবর্তনটি আবার করুন।', 'All reports': 'সব প্রতিবেদন', 'My projects': 'আমার প্রকল্প', 'Highlights': 'উল্লেখযোগ্য খবর', 'Admin panel': 'অ্যাডমিন প্যানেল', 'Help': 'সাহায্য', 'Sign out': 'সাইন আউট', 'Approved budgets': 'অনুমোদিত বাজেট', 'Projects': 'প্রকল্প', 'People': 'ব্যবহারকারী', 'Portal setup': 'পোর্টাল সেটআপ',
+  'Home': 'হোম', 'Answered “No” to all open yes/no questions.': 'বাকি সব হ্যাঁ/না প্রশ্নের উত্তর “না” দেওয়া হয়েছে।', 'Some answers are still needed. See the list.': 'কিছু উত্তর এখনো বাকি। তালিকাটি দেখুন।', 'Reminder days before due': 'শেষ তারিখের কত দিন আগে মনে করানো হবে', 'An automatic email goes to teams that have not sent the report yet. 0 turns it off.': 'যে টিম প্রতিবেদন জমা দেয়নি তাদের কাছে স্বয়ংক্রিয় ইমেইল যায়। ০ দিলে বন্ধ থাকে।', 'Copied. Please change what is different this time.': 'আনা হয়েছে। এবার যা আলাদা তা বদলে নিন।', 'Nothing new to import. The answers are already filled in.': 'নতুন কিছু আনার নেই। উত্তরগুলো আগেই পূরণ করা আছে।', 'Imported. Please check the figures and add what is missing.': 'তথ্য আনা হয়েছে। সংখ্যাগুলো মিলিয়ে দেখুন এবং যা বাকি আছে তা লিখুন।', 'The report is as it was before the import.': 'প্রতিবেদনটি তথ্য আনার আগের অবস্থায় ফিরেছে।', 'Choose at least one report to import from.': 'তথ্য আনতে অন্তত একটি প্রতিবেদন বেছে নিন।', 'This report can no longer be changed.': 'এই প্রতিবেদন আর বদলানো যাবে না।', 'Work plans': 'কর্মপরিকল্পনা', 'Work plan (Gantt chart)': 'কর্মপরিকল্পনা (গ্যান্ট চার্ট)', 'A work plan can have up to 80 activities.': 'একটি কর্মপরিকল্পনায় সর্বোচ্চ ৮০টি কাজ রাখা যায়।', 'Removed. Press Undo to bring it back.': 'মুছে ফেলা হয়েছে। ফিরিয়ে আনতে “আগের অবস্থা” চাপুন।', 'One of the activities is not valid. Reload the page and try again.': 'একটি কাজের তথ্য সঠিক নয়। পাতাটি আবার খুলে চেষ্টা করুন।', 'This work plan is too long to save. Shorten the names of the activities.': 'কর্মপরিকল্পনাটি সংরক্ষণের জন্য বেশি বড়। কাজের নামগুলো ছোট করুন।', 'Someone else changed this work plan. Their version is shown now, so please make your last change again.': 'অন্য কেউ এই কর্মপরিকল্পনা বদলেছেন। এখন তাঁর সংস্করণটি দেখানো হচ্ছে, তাই আপনার শেষ পরিবর্তনটি আবার করুন।', 'All reports': 'সব প্রতিবেদন', 'My projects': 'আমার প্রকল্প', 'Highlights': 'উল্লেখযোগ্য খবর', 'Admin panel': 'অ্যাডমিন প্যানেল', 'Help': 'সাহায্য', 'Sign out': 'সাইন আউট', 'Approved budgets': 'অনুমোদিত বাজেট', 'Projects': 'প্রকল্প', 'People': 'ব্যবহারকারী', 'Portal setup': 'পোর্টাল সেটআপ',
   'Welcome': 'স্বাগতম', 'You are up to date': 'সব প্রতিবেদন পাঠানো হয়েছে', 'See all reports': 'সব প্রতিবেদন দেখুন', 'Go to my projects': 'আমার প্রকল্পে যান', 'Active projects': 'চলমান প্রকল্প', 'Your projects': 'আপনার প্রকল্প', 'Approved budget, lakh taka': 'অনুমোদিত বাজেট, লক্ষ টাকা', 'Reports to send now': 'এখন পাঠাতে হবে', 'Reports received': 'প্রাপ্ত প্রতিবেদন',
   'Choose what to show': 'কোনটি দেখাবেন বেছে নিন', 'Previous': 'আগেরটি', 'Next': 'পরেরটি', 'Send a story': 'লেখা পাঠান', 'See all highlights': 'সব খবর দেখুন', 'No highlights yet': 'এখনো কোনো খবর নেই', 'Send a success story, a case study or an important update from your project. It appears here after Project Division chooses it.': 'আপনার প্রকল্পের সাফল্যের গল্প, কেস স্টাডি বা গুরুত্বপূর্ণ খবর পাঠান। প্রকল্প বিভাগ বেছে নিলে এখানে দেখা যাবে।',
   'Recently received reports': 'সম্প্রতি প্রাপ্ত প্রতিবেদন', 'Read more': 'বিস্তারিত পড়ুন', 'Success story': 'সাফল্যের গল্প', 'Case study': 'কেস স্টাডি', 'Update': 'হালনাগাদ খবর', 'Success stories, case studies and important updates from the projects.': 'প্রকল্পসমূহের সাফল্যের গল্প, কেস স্টাডি ও গুরুত্বপূর্ণ খবর।', 'Waiting for your choice': 'আপনার সিদ্ধান্তের অপেক্ষায়', 'Your stories that are not shown yet': 'আপনার যেসব লেখা এখনো দেখানো হচ্ছে না', 'Open': 'খুলুন',
@@ -1987,7 +2031,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229123702';
+const BUILD = '20261229124230';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
