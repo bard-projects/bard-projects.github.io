@@ -58,7 +58,7 @@ section>.banner{margin:calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,
 .months i{display:flex;flex-direction:column;justify-content:end;height:78px;background:var(--soft);border-radius:8px;overflow:hidden}.months i span{background:var(--c)}.months button>span{color:var(--mute);font-weight:500}
 .months [aria-pressed=true]{background:var(--fill);color:var(--onfill)}.months [aria-pressed=true]>span{color:inherit}
 .item{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) 116px;gap:6px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
-.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.wa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.wa button.alt{min-height:40px;padding:6px 16px;font-size:16px}.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
 .pic{display:flex;gap:16px;align-items:center}.pic svg{width:72px;height:72px;border-radius:16px;flex:none}
 .tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:15px;font-weight:700;background:#e3ebe5;color:#2c4439}
 .tag.Accepted{background:#c9efb0;color:#1c4a10}.tag.Submitted{background:#bfe8f7;color:#0b4359}.tag.Returned{background:#ffd9a8;color:#6a3500}.tag.late{background:#c2321a;color:#fff}
@@ -430,8 +430,21 @@ function board() {
   ${waiting.length && D.today > p.end ? `<p><button class="alt" data-act="remind" data-p="${p.id}">Email a reminder for ${waiting.length} missing report${waiting.length > 1 ? 's' : ''}</button></p>` : ''}
   <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div class="pic">${tile(x.name)}<div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No team emails yet'}</small></div></div>
     <div>${tag(s)}<small>${received(r) ? 'Sent ' + day(r.submittedAt) : r ? 'Last saved ' + day(r.updatedAt) : ''}${r?.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}</small></div>
-    ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
+    ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}${D.today > p.end && !received(r) ? whatsapp(x, p) : ''}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
   <p style="margin-top:20px"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open all answers in Google Sheets</a></p>`;
+}
+
+/* WhatsApp opens with the reminder written, and the person presses Send there. Nothing is sent from here. */
+function whatsapp(x, p) {
+  const list = (x.contacts || []).filter(c => c.mobile);
+  return `<div class="wa">${list.map(c => `<button class="alt" data-act="whatsapp" data-id="${esc(x.id)}" data-p="${p.id}" data-to="${c.mobile}"><span><span>WhatsApp reminder</span>: <span translate="no">${esc(c.name)}</span></span></button>`).join('')
+    || (x.contacts?.length ? '<small>No mobile number in the Faculty tab for this team, so no WhatsApp reminder.</small>' : `<small>To send a WhatsApp reminder, first choose the project director.</small> <button class="link" data-act="info" data-id="${esc(x.id)}">Choose the director</button>`)}</div>`;
+}
+function reminder(x, p, name) {
+  const back = reportOf(x, V.type, p)?.status === 'Returned', late = D.today > p.due, site = location.origin + location.pathname;
+  return lang === 'bn'
+    ? `শ্রদ্ধেয় ${name},\n\n“${x.name}” প্রকল্পের ${WORD[V.type]} প্রতিবেদন (${when(p.label)}) ${back ? 'সংশোধনের জন্য ফেরত দেওয়া হয়েছে এবং আবার জমা দেওয়া হয়নি' : 'এখনো জমা দেওয়া হয়নি'}। জমা দেওয়ার শেষ তারিখ ${late ? 'ছিল ' : ''}${when(day(p.due))}।\n\nপোর্টাল: ${site}\n\nপ্রকল্প বিভাগ, বার্ড`
+    : `Dear ${name},\n\nThe ${V.type.toLowerCase()} report for “${x.name}” (${p.label}) ${back ? 'was returned for correction and has not been sent again' : 'has not been submitted yet'}. The due date ${late ? 'was' : 'is'} ${day(p.due)}.\n\nPortal: ${site}\n\nProject Division, BARD`;
 }
 
 /* Entered once for each project, then used in every report. */
@@ -929,6 +942,19 @@ async function uploadBudgets(file) {
   ${names('The amount for these projects is not clear in the file, so they were left as they are:', r.unclear)}${names('These names in the file do not match any project:', r.unknown)}${n ? names('These projects are not in the file, so they were left as they are:', r.missing) : ''}`;
 }
 
+/* Faculty members who cannot sign in yet. Ticking one and saving approves their Google email for this project. */
+const mailbox = e => { const [a, b] = String(e || '').toLowerCase().trim().split('@'); return /^(gmail|googlemail)\.com$/.test(b) ? a.replace(/\./g, '') + '@gmail.com' : a + '@' + b; };
+function facultyBox() {
+  const known = new Map(D.people.map(p => [mailbox(p.email), p])), list = D.faculty.filter(f => !known.get(mailbox(f.email))?.access);
+  if (!list.length) return '';
+  const row = f => {
+    const gmail = /@(gmail|googlemail)\.com$/.test(f.email || ''), blocked = known.has(mailbox(f.email));
+    return `<label><input type="checkbox" name="faculty" value="${esc(`${f.name} <${f.email}>`)}" ${gmail && !blocked ? '' : 'disabled'}><span><span translate="no">${esc(f.name)}</span><small class="mute" style="display:block">${blocked ? 'Blocked on the People page' : gmail ? esc(f.email) : 'Not available yet, no Gmail in the Faculty tab'}</small></span></label>`;
+  };
+  return `<div class="full"><b>Add from the faculty list</b><p class="opt" style="font-size:14px;margin:0">Tick a name to add that person. They can sign in as soon as you save, and see only the projects they are ticked for.</p>
+  ${[...new Set(list.map(f => f.group))].map(g => `<p style="margin:12px 0 0;font-weight:600" ${g ? 'translate="no"' : ''}>${esc(g || 'Other')}</p><div class="checks">${list.filter(f => f.group === g).map(row).join('')}</div>`).join('')}</div>`;
+}
+
 function projectsPage() {
   const live = D.projects.filter(p => p.active), bare = live.filter(p => !p.directors.length).length;
   const e = V.edit === 'new' ? { id: '', name: '', from: D.periods.Monthly[0].id, budget: '', directors: [], active: true } : D.projects.find(p => p.id === V.edit);
@@ -937,8 +963,9 @@ function projectsPage() {
   <label for="pfrom">First month to report<input id="pfrom" name="from" type="month" required pattern="\\d{4}-\\d{2}" placeholder="2027-01" value="${esc(e.from)}"></label>
   <label for="pbudget">Approved budget (lakh taka)<input id="pbudget" name="budget" inputmode="decimal" value="${esc(e.budget)}"></label>
   <label for="pactive">Status<select id="pactive" name="active"><option value="1">Active</option><option value="0" ${e.active ? '' : 'selected'}>Closed, no more reports</option></select></label>
-  <label class="full" for="pnew">Add project management team emails<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
   <div class="full"><b>Project management team for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
+  ${facultyBox()}
+  <label class="full" for="pnew">Add someone who is not in the faculty list<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
   <div class="full row"><button>Save project</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
   <div class="list">${D.projects.map(p => `<div class="item"><div class="pic">${tile(p.name)}<div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No team emails yet'}</small></div></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small><button class="link" data-act="info" data-id="${esc(p.id)}">Project information${infoLeft(p) ? ' (not complete)' : ''}</button></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
 }
@@ -955,7 +982,7 @@ function peoplePage() {
 }
 
 function setupPage() {
-  return `<h1>Portal setup</h1><p>To change the report questions, edit the Questions tab in <a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">your Google Sheet</a>. The forms update the next time someone opens a report. The names in the project director drop-down are in the Faculty tab. You can add, change or delete them there.</p>
+  return `<h1>Portal setup</h1><p>To change the report questions, edit the Questions tab in <a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">your Google Sheet</a>. The forms update the next time someone opens a report. The names in the project director drop-down are in the Faculty tab, with the mobile numbers used for WhatsApp reminders. You can add, change or delete them there.</p>
   <form class="box" id="setupForm">${D.settings.map((s, i) => `<label for="s${i}">${esc(s.name)}<input id="s${i}" name="${esc(s.name)}" value="${esc(s.value)}"><span class="opt" style="font-size:14px">${esc(s.help)}</span></label>`).join('')}<div class="full"><button>Save setup</button></div></form>`;
 }
 
@@ -1253,6 +1280,10 @@ const acts = {
   open: b => openReport(b.dataset.id, b.dataset.t || V.type, b.dataset.p),
   back: async () => { if (!canLeave()) return; await leave(); R = null; store.set('open', null); await reload(); draw(); scrollTo(0, 0); },
   out: async () => { if (!canLeave()) return; await leave(); signOut(); },
+  whatsapp: b => {
+    const x = D.projects.find(x => x.id === b.dataset.id), name = x.contacts.find(c => c.mobile === b.dataset.to).name;
+    open(`https://wa.me/${b.dataset.to}?text=${encodeURIComponent(reminder(x, period(V.type, b.dataset.p), name))}`, '_blank', 'noopener');
+  },
   remind: async b => {
     const p = period(V.type, b.dataset.p), ids = D.projects.filter(x => mustReport(x, p) && !received(reportOf(x, V.type, p))).map(x => x.id);
     const r = await api('remind', { type: V.type, period: p.id, projectIds: ids });
@@ -1332,7 +1363,7 @@ main.addEventListener('submit', e => {
       await reload(); V.story = V.read = null; draw(); scrollTo(0, 0); return toast(r.status === 'Shown' ? 'Shown in the highlights.' : 'Saved. Project Division will choose whether to show it.');
     }
     if (e.target.id === 'ministryForm') return makeReport();
-    if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: o.newEmails });
+    if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: [o.newEmails, ...f.getAll('faculty')].join('\n') });
     if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new' });
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
     if (e.target.id === 'budgetForm') {
@@ -1361,6 +1392,10 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'Add from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে যোগ করুন', 'Tick a name to add that person. They can sign in as soon as you save, and see only the projects they are ticked for.': 'কাউকে যোগ করতে নামের পাশে টিক দিন। সংরক্ষণ করলেই তিনি সাইন ইন করতে পারবেন এবং শুধু যেসব প্রকল্পে টিক দেওয়া আছে সেগুলো দেখবেন।',
+  'Blocked on the People page': 'ব্যবহারকারী পাতায় বন্ধ করা আছে', 'Not available yet, no Gmail in the Faculty tab': 'এখনো যোগ করা যাবে না, Faculty ট্যাবে জিমেইল নেই', 'Add someone who is not in the faculty list': 'ফ্যাকাল্টি তালিকায় নেই এমন কাউকে যোগ করুন',
+  'WhatsApp reminder': 'হোয়াটসঅ্যাপে মনে করিয়ে দিন', 'No mobile number in the Faculty tab for this team, so no WhatsApp reminder.': 'এই টিমের কারও মোবাইল নম্বর Faculty ট্যাবে নেই, তাই হোয়াটসঅ্যাপে মনে করিয়ে দেওয়া যাচ্ছে না।',
+  'To send a WhatsApp reminder, first choose the project director.': 'হোয়াটসঅ্যাপে মনে করিয়ে দিতে আগে প্রকল্প পরিচালক বেছে নিন।', 'Choose the director': 'পরিচালক বেছে নিন',
   'GPMS three-year targets (জিপিএমএস)': 'জিপিএমএস: তিন বছরের লক্ষ্যমাত্রা', 'Years': 'অর্থবছর', 'This report uses the yearly targets on each project’s information page.': 'এই প্রতিবেদনে প্রতিটি প্রকল্পের তথ্য পাতায় দেওয়া বছরভিত্তিক লক্ষ্যমাত্রা ব্যবহৃত হয়।',
   'Optional. Used in the GPMS report. Leave a box empty if the work does not apply to your project.': 'ঐচ্ছিক। জিপিএমএস প্রতিবেদনে ব্যবহৃত হয়। কাজটি আপনার প্রকল্পে প্রযোজ্য না হলে ঘর খালি রাখুন।',
   'Write the name of the work for each yearly target.': 'প্রতিটি লক্ষ্যমাত্রার জন্য কাজের নাম লিখুন।', 'The yearly targets could not be read. Reload the page and try again.': 'লক্ষ্যমাত্রা পড়া যায়নি। পাতাটি আবার লোড করে চেষ্টা করুন।',
@@ -1392,7 +1427,7 @@ const BN = {
   'The amount for these projects is not clear in the file, so they were left as they are:': 'ফাইলে এই প্রকল্পগুলোর অঙ্ক স্পষ্ট নয়, তাই আগের মতোই রাখা হয়েছে:', 'These names in the file do not match any project:': 'ফাইলের এই নামগুলো কোনো প্রকল্পের সঙ্গে মেলেনি:', 'These projects are not in the file, so they were left as they are:': 'এই প্রকল্পগুলো ফাইলে নেই, তাই আগের মতোই রাখা হয়েছে:', 'No budgets were found in this file.': 'এই ফাইলে কোনো বাজেট পাওয়া যায়নি।',
   'Add a project': 'প্রকল্প যোগ করুন', 'Project name': 'প্রকল্পের নাম', 'First month to report': 'প্রথম প্রতিবেদনের মাস', 'Approved budget (lakh taka)': 'অনুমোদিত বাজেট (লক্ষ টাকা)', 'Status': 'অবস্থা', 'Active': 'চলমান', 'Closed, no more reports': 'সমাপ্ত, আর প্রতিবেদন লাগবে না', 'Closed': 'সমাপ্ত', 'Add project management team emails': 'প্রকল্প ব্যবস্থাপনা টিমের ইমেইল যোগ করুন', 'Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name <email>.': 'যত প্রয়োজন যোগ করুন, মাঝে কমা বা নতুন লাইন দিন। সংরক্ষণ করলেই প্রত্যেকে সাইন ইন করতে পারবেন। নামসহ দিতে চাইলে লিখুন: নাম <ইমেইল>।', 'Project management team for this project': 'এই প্রকল্পের ব্যবস্থাপনা টিম', 'Everyone ticked can fill in and submit its reports. The same person can be on several projects.': 'টিক দেওয়া সবাই এর প্রতিবেদন পূরণ ও জমা দিতে পারবেন। একই ব্যক্তি একাধিক প্রকল্পে থাকতে পারেন।', 'Save project': 'প্রকল্প সংরক্ষণ করুন', 'Project information': 'প্রকল্পের তথ্য', 'Project information (not complete)': 'প্রকল্পের তথ্য (অসম্পূর্ণ)', 'No projects yet.': 'এখনো কোনো প্রকল্প নেই।',
   'Only these Google emails can sign in.': 'শুধু এই গুগল ইমেইলগুলো দিয়ে সাইন ইন করা যাবে।', 'Approve an email': 'ইমেইল অনুমোদন করুন', 'Google email': 'গুগল ইমেইল', 'Name': 'নাম', 'Role': 'ভূমিকা', 'Project Management Team': 'প্রকল্প ব্যবস্থাপনা টিম', 'Project Management Team (assigned projects only)': 'প্রকল্প ব্যবস্থাপনা টিম (শুধু নির্ধারিত প্রকল্প)', 'Project Division (all projects)': 'প্রকল্প বিভাগ (সব প্রকল্প)', 'Access': 'প্রবেশাধিকার', 'Can sign in': 'সাইন ইন করতে পারবেন', 'Blocked': 'বন্ধ', 'Save person': 'ব্যবহারকারী সংরক্ষণ করুন',
-  'To change the report questions, edit the Questions tab in': 'প্রতিবেদনের প্রশ্ন বদলাতে Questions ট্যাব সম্পাদনা করুন:', 'your Google Sheet': 'আপনার গুগল শিট', '. The forms update the next time someone opens a report. The names in the project director drop-down are in the Faculty tab. You can add, change or delete them there.': '। এরপর কেউ প্রতিবেদন খুললে নতুন প্রশ্ন দেখা যাবে। প্রকল্প পরিচালকের তালিকার নামগুলো Faculty ট্যাবে আছে। সেখানে নাম যোগ, পরিবর্তন বা মুছে ফেলা যায়।', 'Save setup': 'সেটআপ সংরক্ষণ করুন',
+  'To change the report questions, edit the Questions tab in': 'প্রতিবেদনের প্রশ্ন বদলাতে Questions ট্যাব সম্পাদনা করুন:', 'your Google Sheet': 'আপনার গুগল শিট', '. The forms update the next time someone opens a report. The names in the project director drop-down are in the Faculty tab, with the mobile numbers used for WhatsApp reminders. You can add, change or delete them there.': '। এরপর কেউ প্রতিবেদন খুললে নতুন প্রশ্ন দেখা যাবে। প্রকল্প পরিচালকের তালিকার নামগুলো এবং হোয়াটসঅ্যাপে মনে করিয়ে দেওয়ার মোবাইল নম্বর Faculty ট্যাবে আছে। সেখানে নাম যোগ, পরিবর্তন বা মুছে ফেলা যায়।', 'Save setup': 'সেটআপ সংরক্ষণ করুন',
   'Portal name': 'পোর্টালের নাম', 'Shown at the top of the website and in emails.': 'ওয়েবসাইটের উপরে ও ইমেইলে দেখা যায়।', 'Google client ID': 'গুগল ক্লায়েন্ট আইডি', 'From Google Cloud, ends in .apps.googleusercontent.com.': 'গুগল ক্লাউড থেকে পাওয়া, শেষে .apps.googleusercontent.com থাকে।', 'Website address': 'ওয়েবসাইটের ঠিকানা', 'The address the project teams open. Used in emails.': 'প্রকল্প টিম যে ঠিকানা খোলে। ইমেইলে ব্যবহৃত হয়।', 'Drive folder': 'ড্রাইভ ফোল্ডার', 'Link to the Drive folder that stores reports, photos and videos.': 'যে ড্রাইভ ফোল্ডারে প্রতিবেদন, ছবি ও ভিডিও থাকে তার লিংক।', 'Monthly due days': 'মাসিক প্রতিবেদনের দিন', 'Days after the month ends.': 'মাস শেষ হওয়ার পর কত দিন।', 'Quarterly due days': 'কোয়ার্টারভিত্তিক প্রতিবেদনের দিন', 'Days after the quarter ends.': 'কোয়ার্টার শেষ হওয়ার পর কত দিন।', 'Six-monthly due days': 'ষাণ্মাসিক প্রতিবেদনের দিন', 'Days after the six months end.': 'ছয় মাস শেষ হওয়ার পর কত দিন।', 'Largest file MB': 'সর্বোচ্চ ফাইল (MB)', 'Biggest single photo, video or document.': 'একটি ছবি, ভিডিও বা নথির সর্বোচ্চ আকার।', 'Report heading': 'প্রতিবেদনের শিরোভাগ', 'Top of the Google Doc copy. A semicolon starts a new line.': 'গুগল ডক কপির উপরের লেখা। সেমিকোলন দিলে নতুন লাইন হয়।', 'Monthly title': 'মাসিক প্রতিবেদনের শিরোনাম', 'Title of the monthly report document.': 'মাসিক প্রতিবেদন নথির শিরোনাম।', 'Quarterly title': 'কোয়ার্টারভিত্তিক প্রতিবেদনের শিরোনাম', 'Title of the quarterly report document.': 'কোয়ার্টারভিত্তিক প্রতিবেদন নথির শিরোনাম।', 'Six-monthly title': 'ষাণ্মাসিক প্রতিবেদনের শিরোনাম', 'Title of the six-monthly report document.': 'ষাণ্মাসিক প্রতিবেদন নথির শিরোনাম।', 'Contact details': 'যোগাযোগের তথ্য', 'Shown under “How to Use the Portal”. A semicolon starts a new line.': '“পোর্টাল ব্যবহারের নির্দেশিকা” অংশে দেখা যায়। সেমিকোলন দিলে নতুন লাইন হয়।',
   'Use these figures': 'এই সংখ্যাগুলো ব্যবহার করুন', 'Replace with these figures': 'এই সংখ্যাগুলো দিয়ে বদলান', 'The number of people is not added up, because the same person can appear in more than one month.': 'মানুষের সংখ্যা যোগ করা হয় না, কারণ একই ব্যক্তি একাধিক মাসে থাকতে পারেন।', 'Spent since July, before this report (lakh taka)': 'জুলাই থেকে এই প্রতিবেদনের আগ পর্যন্ত ব্যয় (লক্ষ টাকা)', 'There is no earlier report this financial year, so please type the total spent since July yourself. From the next report, the portal adds it up.': 'চলতি অর্থবছরে আগের কোনো প্রতিবেদন নেই, তাই জুলাই থেকে মোট ব্যয় নিজে লিখুন। পরের প্রতিবেদন থেকে পোর্টাল যোগ করে নেবে।',
   'Different from earlier reports.': 'আগের প্রতিবেদনের সঙ্গে মিলছে না।', 'Please check:': 'মিলিয়ে দেখুন:', 'Not entered yet': 'এখনো দেওয়া হয়নি', 'No revised budget': 'সংশোধিত বাজেট নেই', 'Entered by Project Division.': 'প্রকল্প বিভাগ লিখেছে।', 'Change': 'বদলান', 'Choose from the list': 'তালিকা থেকে বেছে নিন', 'Choose or type': 'বেছে নিন বা লিখুন', 'Add a row': 'সারি যোগ করুন', 'No answer': 'উত্তর নেই', 'Caption': 'বিবরণ', 'What does it show?': 'এতে কী দেখা যাচ্ছে?', 'No files were added.': 'কোনো ফাইল যোগ করা হয়নি।',
@@ -1474,7 +1509,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229051324';
+const BUILD = '20261229055439';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
