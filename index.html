@@ -91,6 +91,8 @@ form.box{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230p
 .read{max-width:860px;margin-inline:auto}.read .face{height:clamp(220px,44vw,440px);border-radius:14px;margin-bottom:20px}.read .face img{object-fit:contain}.read .answer{font-size:19px;line-height:1.65}
 .kind{display:inline-block;padding:3px 12px;border-radius:99px;font-size:15px;font-weight:700;background:#c9efb0;color:#1c4a10}.kind.k1{background:#bfe8f7;color:#0b4359}.kind.k2{background:#ffe29a;color:#553700}
 #tphoto img{max-height:240px;max-width:100%;border-radius:12px;display:block;margin:8px 0}.btn.alt{background:transparent;color:var(--ink);border-color:var(--mute)}
+/* Ministry reports: the page shown is the paper that is downloaded, so it stays black on white */
+.sheet{background:#fff;color:#000;color-scheme:light;font-size:16px;overflow-x:auto;--line:#000;padding:clamp(18px,4vw,48px)}.sheet h2,.sheet h3{margin:0 0 6px;font-size:18px}.sheet h3{margin-top:18px;font-size:17px}.sheet .c{text-align:center;max-width:none}.sheet p{max-width:none;margin:0 0 8px}.sheet ul{margin:0;padding-left:20px}.sheet table{margin:10px 0 20px;min-width:640px}.sheet :is(th,td){border:1px solid #000;padding:5px 7px;vertical-align:top;background:none;font-size:15px}.sheet th{text-align:center;font-weight:700;background:#eee}.sheet .r{text-align:right;font-variant-numeric:tabular-nums}.sheet .plain td{border:0;text-align:center;padding-top:48px}.sheet mark{background:#ffe066;color:#000}
 /* How to use the portal */
 #guide{scroll-margin-top:16px}#guide .big2{margin-bottom:18px}.mid{font-size:21px;margin:26px 0 12px}.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 28px}.steps li{counter-increment:s;padding-left:54px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:#ffc02e;color:#13261d;font-weight:800;font-size:19px;display:grid;place-items:center}[lang=bn]>.steps li::before{content:counter(s,bengali)}.steps p{margin:4px 0 0}
 .fold{background:var(--soft);color:var(--ink);border-radius:14px;margin-bottom:12px;border-left:8px solid var(--c,var(--fill))}.fold summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 18px}.fold>div{padding:4px 18px 14px}
@@ -395,7 +397,7 @@ const toTop = () => { const g = location.hash === '#help' && !R && $('guide'); i
 const division = () => D.me.role === 'Project Division';
 function pages() {
   const mine = D.projects.some(p => p.mine);
-  return [['home', 'Home'], ...(division() ? [['board', 'All reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []), ['highlights', 'Highlights'],
+  return [['home', 'Home'], ...(division() ? [['board', 'All reports'], ['ministry', 'Ministry reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []), ['highlights', 'Highlights'],
     ...(D.me.admin ? [['admin', 'Admin panel']] : []), ['help', 'Help']];
 }
 const ADMIN = [['budgets', 'Approved budgets'], ['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']];
@@ -408,8 +410,9 @@ function draw() {
   $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === (admin ? 'admin' : here) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('who').innerHTML = `<span translate="no">${esc(D.me.name || D.me.email)}</span><button class="link" data-act="out">Sign out</button>`;
   const sub = admin ? `<nav class="sub" aria-label="Admin panel">${ADMIN.map(([id, t]) => `<a href="#${id}" ${id === here ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : '';
-  main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, highlights: highlightsPage, board, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
+  main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, highlights: highlightsPage, board, ministry: ministryPage, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
   budgetChanged(); loadPhotos();
+  if ($('msheet')) paper();
 }
 
 function board() {
@@ -433,7 +436,8 @@ function board() {
 
 /* Entered once for each project, then used in every report. */
 const INFO = [['Director names', 'প্রায়োগিক গবেষণা পরিচালক(গণ) এর নাম ও পদবি', 'Choose one or more people.'], ['Research area', 'প্রায়োগিক গবেষণা এলাকা', ''],
-  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly and six-monthly reports.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress. You can change or add components at any time, here or in a report.']];
+  ['Objectives', 'প্রায়োগিক গবেষণার উদ্দেশ্য', 'Used in the quarterly and six-monthly reports.'], ['Components', 'অঙ্গ/কম্পোনেন্টসমূহের নাম', 'One component on each line. Every report starts with these rows, so you only add the progress. You can change or add components at any time, here or in a report.'],
+  ['Duration', 'বাস্তবায়নকাল (শুরু ও শেষ)', 'Used in the ministry reports. Example: জুলাই ২০২৩ - জুন ২০২৭'], ['Category', 'প্রায়োগিক গবেষণার বিষয়শ্রেণি', 'Used in the ministry reports to group the projects.']];
 const infoLeft = x => INFO.filter(f => !x.information[f[0]]).length;
 /* Chooses people from the Faculty tab of the Sheet. The hidden box holds the answer, one person on each line. */
 const people = v => { const l = String(v || '').split('\n').map(s => s.trim()).filter(Boolean); return l.length ? l : ['']; };
@@ -453,8 +457,317 @@ function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><div class="banner"><div><h1 class="${x.name.length > 40 ? 'long' : ''}">${esc(x.name)}</h1>
   <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p></div>${scene(theme(x.name))}</div>
-  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' || key === 'Duration' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
+}
+
+/* ---------- Ministry reports ---------- */
+/*
+ * Reports for the ministry, made from the reports the projects sent. figures() adds up one project,
+ * and each entry of MAKE turns those figures into a page. The page can be corrected by hand, and
+ * Word and Excel files are made from the page as it stands. To add a report, add an entry to MAKE.
+ */
+const GROUPS = ['প্রদর্শনী এবং সম্প্রসারণ', 'প্রাতিষ্ঠানিক ব্যবস্থার উন্নয়ন', 'উৎপাদনশীলতা বৃদ্ধির পদ্ধতি প্রবর্তন'];
+const EVENTS = ['প্রশিক্ষণ', 'সেমিনার', 'কর্মশালা'];
+V.m = { kind: 'items', type: 'Quarterly', period: '', waiting: false, cols: ['budget', 'spent', 'since', 'sinceShare', 'done'], data: null };
+
+const nextMonth = m => { const [y, n] = m.split('-').map(Number); return n === 12 ? y + 1 + '-01' : y + '-' + String(n + 1).padStart(2, '0'); };
+const lastMonth = m => { const [y, n] = m.split('-').map(Number); return n === 1 ? y - 1 + '-12' : y + '-' + String(n - 1).padStart(2, '0'); };
+const monthsIn = (a, b) => { const out = []; for (let m = a; m <= b; m = nextMonth(m)) out.push(m); return out; };
+const julyOf = m => +m.slice(0, 4) - (m.slice(5) < '07' ? 1 : 0);
+/* A financial year runs up to the last finished month, or to the newest report if that is later. */
+function years() {
+  const now = D.today.slice(0, 7), y = julyOf(now);
+  return [y, y - 1].map(y => {
+    const first = y + '-07', june = y + 1 + '-06', newest = D.reports.filter(received).map(r => period(r.type, r.period)?.last || '').filter(m => m >= first && m <= june).sort().pop() || '';
+    const done = lastMonth(now) > june ? june : lastMonth(now) < first ? first : lastMonth(now);
+    return { id: 'y' + y, first, last: newest > done ? newest : done, label: `Financial year ${y}-${y + 1}` };
+  });
+}
+const periodsFor = type => type === 'Year' ? years() : D.periods[type];
+function chosen() {
+  const list = periodsFor(V.m.type), has = p => D.reports.some(r => received(r) && r.type === V.m.type && r.period === p.id);
+  return list.find(p => p.id === V.m.period) || (V.m.type === 'Year' || has(list[0]) || !D.projects.some(x => x.from <= list[1].last) ? list[0] : list[1]);
+}
+const monthName = m => MON[Object.keys(MON)[m.slice(5) - 1]];
+const spanBn = (a, b) => a === b ? `${monthName(a)} ${bnNum(a.slice(0, 4))}` : a.slice(0, 4) === b.slice(0, 4) ? `${monthName(a)}-${monthName(b)}, ${bnNum(a.slice(0, 4))}` : `${monthName(a)} ${bnNum(a.slice(0, 4))} - ${monthName(b)} ${bnNum(b.slice(0, 4))}`;
+const yearBn = m => bnNum(julyOf(m) + '-' + (julyOf(m) + 1));
+/* The period as the ministry reports write it: its kind, then its months. */
+function periodBn(p) {
+  const n = ['১ম', '২য়', '৩য়', '৪র্থ'], q = Math.floor((+p.first.slice(5) + 5) % 12 / 3);
+  const kind = { Monthly: 'মাসিক', Quarterly: n[q] + ' ত্রৈমাসিক', 'Six-monthly': n[q > 1 ? 1 : 0] + ' ষাণ্মাসিক', Year: yearBn(p.first) + ' অর্থবছরের' }[V.m.type];
+  return { kind, months: spanBn(p.first, p.last) };
+}
+
+const sumOf = list => { const n = list.map(plain).filter(v => v !== '' && isFinite(v)); return n.length ? Math.round(n.reduce((a, v) => a + +v, 0) * 1e6) / 1e6 : null; };
+const lastOf = list => list.filter(v => v !== null && v !== undefined && v !== '').pop() ?? null;
+/* One project in one period. Months are covered by the longest report that fits, so a month is never counted twice. */
+function figures(x, p) {
+  const all = V.m.data.reports.filter(r => r.projectId === x.id).sort((a, b) => a.last < b.last ? -1 : a.last > b.last ? 1 : a.first < b.first ? 1 : -1);
+  const used = [], missing = [];
+  for (let m = p.first; m <= p.last;) {
+    const r = all.filter(r => r.first === m && r.last <= p.last).pop();
+    if (r) { used.push(r); m = nextMonth(r.last); } else { missing.push(m); m = nextMonth(m); }
+  }
+  const f = { x, used, missing, reported: used.length > 0 }, get = (id, r) => r.answers[id], rows = (id, r) => Array.isArray(get(id, r)) ? get(id, r) : [];
+  const each = (id, make) => used.flatMap(r => rows(id, r).map(row => make(row, r)));
+  const asked = id => used.some(r => get(id + '_any', r) || rows(id, r).length);
+  const now = julyOf(D.today.slice(0, 7)) === julyOf(p.first), sent = all.length ? all[all.length - 1].answers : {};
+  f.budget = sumOf([now ? x.revised || x.budget : sent.budget_revised || sent.budget]);
+  f.plan = sumOf(each('components', c => c[2])); f.spent = sumOf(each('components', c => c[4]));
+  // A component left out of the newest report keeps the total its last report gave.
+  const total = {}, done = {};
+  all.forEach(r => rows('components', r).forEach(c => { const n = tidy(c[0]); if (plain(c[6])) total[n] = c[6]; if (r.done >= 0 && plain(c[r.done])) done[n] = c[r.done]; }));
+  f.since = sumOf(Object.values(total));
+  const share = Object.values(done); f.done = share.length ? sumOf(share) / share.length : null;
+  f.planShare = f.plan && f.spent !== null ? f.spent / f.plan * 100 : null; f.sinceShare = f.budget && f.since !== null ? f.since / f.budget * 100 : null;
+  f.events = each('training', (t, r) => ({ trade: t[0], title: tidy(t[1]), days: t[2], women: t[3], men: t[4], all: t[5], kind: r.kind >= 0 ? t[r.kind] : '' }));
+  EVENTS.forEach((k, i) => {
+    const mine = f.events.filter(e => e.kind === k), id = ['train', 'seminar', 'workshop'][i], none = asked('training') ? 0 : null;
+    f[id] = mine.length || none; ['women', 'men', 'all'].forEach(w => { f[id + '_' + w] = sumOf(mine.map(e => e[w])) ?? none; });
+  });
+  f.unsorted = f.events.filter(e => !EVENTS.includes(e.kind)).length;
+  const money = i => sumOf(each('loans', l => l[i])) ?? (asked('loans') ? 0 : null), one = i => used.length === 1 ? money(i) : null;
+  Object.assign(f, { lent: money(1), repaid: money(3), saved: money(5), lentTo: one(0), repaidBy: one(2), savedBy: one(4), owed: sumOf([lastOf(used.map(r => get('loans_outstanding', r)))]) });
+  const ben = lastOf(used.map(r => rows('beneficiaries', r)[0])) || [];
+  f.ben_women = sumOf([ben[0]]); f.ben_men = sumOf([ben[1]]); f.ben_all = sumOf([ben[2]]);
+  f.ben_unknown = f.ben_all === null ? null : f.ben_all - (f.ben_women || 0) - (f.ben_men || 0);
+  f.groups = sumOf([lastOf(used.map(r => get('organizations', r)))]);
+  f.meetings = sumOf(used.map(r => get('meetings', r) === 'না' ? '0' : get('meetings_count', r)));
+  const earn = used.filter(r => rows('income', r).length).pop();
+  ['women', 'men', 'all'].forEach((w, i) => { f['earn_' + w] = earn ? sumOf(rows('income', earn).map(r => r[i + 1])) : null; });
+  // Words, with the months in front when they come from more than one report.
+  const said = id => used.filter(r => tidy(get(id, r))).map(r => (used.length > 1 ? spanBn(r.first, r.last) + ': ' : '') + get(id, r).trim());
+  f.work = used.flatMap(r => rows('components', r).filter(c => tidy(c[3])).map(c => (used.length > 1 ? spanBn(r.first, r.last) + ': ' : '') + `${tidy(c[0])}: ${tidy(c[3])}`));
+  f.advice = said('advice'); f.news = [...said('innovation_detail'), ...said('awareness_detail')]; f.hard = said('challenges');
+  return f;
+}
+
+const amount = v => v === null ? '-' : bnNum(v.toFixed(2)), count = v => v === null ? '-' : bnNum(v), percent = v => v === null ? '-' : bnNum(v.toFixed(1)) + '%';
+/* Everything a table can show. The last part says how the total row is made: added up, a share of two totals, or left empty. */
+const COLUMNS = [
+  ['budget', 'বাজেট (লক্ষ টাকায়)', amount, 'sum'], ['plan', 'পরিকল্পিত ব্যয় (লক্ষ টাকায়)', amount, 'sum'], ['spent', 'প্রতিবেদনাধীন সময়ের ব্যয় (লক্ষ টাকায়)', amount, 'sum'], ['planShare', 'পরিকল্পনার তুলনায় ব্যয় (%)', percent, ['spent', 'plan']],
+  ['since', 'অর্থবছরের ক্রমপুঞ্জিত ব্যয় (লক্ষ টাকায়)', amount, 'sum'], ['sinceShare', 'আর্থিক অগ্রগতি, বাজেটের %', percent, ['since', 'budget']], ['done', 'ভৌত অগ্রগতি (%)', percent, ''],
+  ['train', 'প্রশিক্ষণ কোর্স (টি)', count, 'sum'], ['train_women', 'প্রশিক্ষণার্থী: নারী', count, 'sum'], ['train_men', 'প্রশিক্ষণার্থী: পুরুষ', count, 'sum'], ['train_all', 'প্রশিক্ষণার্থী: মোট', count, 'sum'],
+  ['seminar', 'সেমিনার (টি)', count, 'sum'], ['seminar_all', 'সেমিনারে উপস্থিতি (জন)', count, 'sum'], ['workshop', 'কর্মশালা (টি)', count, 'sum'], ['workshop_all', 'কর্মশালায় উপস্থিতি (জন)', count, 'sum'],
+  ['lentTo', 'ঋণগ্রহীতা (জন)', count, 'sum'], ['lent', 'ঋণ প্রদান (লক্ষ টাকায়)', amount, 'sum'], ['repaidBy', 'ঋণ পরিশোধকারী (জন)', count, 'sum'], ['repaid', 'ঋণ আদায় (লক্ষ টাকায়)', amount, 'sum'], ['savedBy', 'সঞ্চয়কারী (জন)', count, 'sum'], ['saved', 'সঞ্চয় জমা (লক্ষ টাকায়)', amount, 'sum'], ['owed', 'অনাদায়ী ঋণের স্থিতি (লক্ষ টাকায়)', amount, 'sum'],
+  ['ben_women', 'সুফলভোগী: নারী', count, 'sum'], ['ben_men', 'সুফলভোগী: পুরুষ', count, 'sum'], ['ben_unknown', 'সুফলভোগী: আলাদা তথ্য নেই', count, 'sum'], ['ben_all', 'সুফলভোগী: মোট', count, 'sum'],
+  ['groups', 'গ্রাম সংগঠন/সমবায় সমিতি (টি)', count, 'sum'], ['meetings', 'গ্রাম সভা/উঠান বৈঠক (টি)', count, 'sum'], ['earn_women', 'আয়বর্ধনমূলক কাজে নিয়োজিত: নারী', count, 'sum'], ['earn_men', 'আয়বর্ধনমূলক কাজে নিয়োজিত: পুরুষ', count, 'sum'], ['earn_all', 'আয়বর্ধনমূলক কাজে নিয়োজিত: মোট', count, 'sum'],
+];
+const ask = text => `<mark>[${text}]</mark>`;
+const quoted = x => `“${esc(x.name)}”`;
+const grid = (head, rows, foot, widths) => `<table ${widths ? `data-w="${widths}"` : ''}><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.join('')}</tr>`).join('')}${foot ? `<tr class="total">${foot.join('')}</tr>` : ''}</tbody></table>`;
+const td = (v, right) => `<td${right ? ' class="r"' : ''}>${v}</td>`;
+const points = list => `<ul>${list.map(t => `<li>${t}</li>`).join('')}</ul>`;
+const lines = v => esc(v).replace(/\n/g, '<br>');
+function totals(list, c) {
+  if (c[3] === 'sum') return sumOf(list.map(f => f[c[0]] ?? ''));
+  if (!c[3]) return null;
+  // A share compares only the projects that gave both amounts.
+  const both = list.filter(f => f[c[3][0]] !== null && f[c[3][1]]), whole = sumOf(both.map(f => f[c[3][1]]));
+  return whole ? sumOf(both.map(f => f[c[3][0]])) / whole * 100 : null;
+}
+function numbers(list, ids) {
+  const cols = COLUMNS.filter(c => ids.includes(c[0]));
+  return grid(['ক্রঃ নং', 'প্রায়োগিক গবেষণার নাম', ...cols.map(c => c[1])], list.map((f, i) => [td(count(i + 1) + '.'), td(esc(f.x.name)), ...cols.map(c => td(c[2](f[c[0]]), true))]),
+    [`<td colspan="2"><b>মোট</b></td>`, ...cols.map(c => td(`<b>${c[3] ? c[2](totals(list, c)) : ''}</b>`, true))], [6, 30 - Math.min(cols.length, 10), ...cols.map(() => 64 / cols.length)].map(n => Math.round(n)));
+}
+function peopleIn(f, id, word) {
+  const all = f[id + '_all'], w = f[id + '_women'], m = f[id + '_men'];
+  return all ? `মোট ${count(all)} জন ${word}${w || m ? ` (নারী ${count(w || 0)}, পুরুষ ${count(m || 0)})` : ''} অংশগ্রহণ করেছেন` : '';
+}
+/* What a project did, one sentence for each kind of work. */
+function achievements(f) {
+  const out = f.work.map(esc);
+  EVENTS.forEach((k, i) => {
+    const id = ['train', 'seminar', 'workshop'][i], titles = [...new Set(f.events.filter(e => e.kind === k && e.title).map(e => e.title))].map(t => `“${esc(t)}”`).join(', '), who = peopleIn(f, id, i ? 'ব্যক্তি' : 'প্রশিক্ষণার্থী');
+    if (f[id]) out.push(`${titles ? titles + ' বিষয়ে ' : ''}${count(f[id])}টি ${['প্রশিক্ষণ কোর্স', 'সেমিনার', 'কর্মশালা'][i]} আয়োজন করা হয়েছে।${who ? ` এতে ${who}।` : ''}`);
+  });
+  const loans = [[f.lent, 'ঋণ প্রদান'], [f.repaid, 'ঋণ আদায়'], [f.saved, 'সঞ্চয় জমা']].filter(l => l[0]).map(l => `${amount(l[0])} লক্ষ টাকা ${l[1]}`);
+  if (loans.length) out.push(`সঞ্চয় ও ঋণ কার্যক্রমের আওতায় ${loans.join(', ')} হয়েছে।${f.owed ? ` অনাদায়ী ঋণের স্থিতি ${amount(f.owed)} লক্ষ টাকা।` : ''}`);
+  if (f.meetings) out.push(`${count(f.meetings)}টি গ্রাম সভা/উঠান বৈঠক আয়োজন করা হয়েছে।`);
+  if (f.earn_all) out.push(`${count(f.earn_all)} জন সুফলভোগী আয়বর্ধনমূলক কর্মকাণ্ডে নিয়োজিত আছেন।`);
+  return [...out, ...f.advice.map(lines), ...f.news.map(lines)];
+}
+const money = f => `চলতি অর্থবছরে প্রায়োগিক গবেষণাটির বাজেট ${f.budget === null ? ask('বাজেট') : amount(f.budget) + ' লক্ষ টাকা'} এবং ${f.since === null ? 'ব্যয়ের তথ্য পাওয়া যায়নি' : f.since ? `এ পর্যন্ত ব্যয় ${amount(f.since)} লক্ষ টাকা${f.sinceShare === null ? '' : ` (${percent(f.sinceShare)})`}` : 'এ পর্যন্ত কোনো ব্যয় হয়নি'}।`;
+const noReport = 'এই সময়ের প্রতিবেদন পাওয়া যায়নি';
+const letterhead = (...more) => `<p class="c"><b>বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড)</b><br>কোটবাড়ী, কুমিল্লা</p>${more.map(t => `<p class="c"><b>${t}</b></p>`).join('')}`;
+function signatures() {
+  const me = D.faculty.find(f => f.text.split(',')[0].trim() === tidy(D.me.name)), post = me?.text.split(',')[1]?.trim();
+  return `<table class="plain"><tbody><tr><td>(${esc(D.me.name)})<br>${post ? esc(post) + ' (প্রকল্প)' : ask('পদবি')}</td><td>পরিচালক (প্রকল্প)</td><td>পরিচালক (প্রশাসন)</td></tr></tbody></table>`;
+}
+/* Says in the report itself how many projects it rests on. */
+const basis = list => { const n = list.filter(f => f.reported).length; return n === list.length ? '' : `<p>বি.দ্র.: ${count(list.length)}টি প্রায়োগিক গবেষণার মধ্যে ${count(n)}টির প্রতিবেদনের ভিত্তিতে প্রস্তুত।</p>`; };
+const tableOf = (title, ids, more) => (list, p) => letterhead(`${title}<br>${periodBn(p).kind} (${periodBn(p).months})`) + numbers(list, ids()) + (more ? more(list) : '') + basis(list) + signatures();
+function byTrade(list) {
+  const events = list.flatMap(f => f.events.filter(e => e.kind === EVENTS[0]).map(e => ({ ...e, name: f.x.name }))); if (!events.length) return '';
+  const trades = [...new Set(events.map(e => e.trade || 'উল্লেখ নেই'))], add = (l, w) => td(count(sumOf(l.map(e => e[w]))), true);
+  return `<h3>ট্রেডভিত্তিক প্রশিক্ষণ</h3>${grid(['ট্রেডের নাম', 'কোর্স (টি)', 'নারী', 'পুরুষ', 'মোট'], trades.map(t => { const l = events.filter(e => (e.trade || 'উল্লেখ নেই') === t); return [td(esc(t)), td(count(l.length), true), add(l, 'women'), add(l, 'men'), add(l, 'all')]; }), ['<td><b>মোট</b></td>', td(`<b>${count(events.length)}</b>`, true), ...['women', 'men', 'all'].map(w => td(`<b>${count(sumOf(events.map(e => e[w])))}</b>`, true))], [40, 15, 15, 15, 15])}
+  <h3>প্রশিক্ষণ কোর্সের তালিকা</h3>${grid(['ক্রঃ নং', 'প্রশিক্ষণের শিরোনাম', 'প্রায়োগিক গবেষণার নাম', 'মেয়াদকাল', 'নারী', 'পুরুষ', 'মোট'], events.map((e, i) => [td(count(i + 1) + '.'), td(esc(e.title)), td(esc(e.name)), td(esc(e.days)), ...['women', 'men', 'all'].map(w => td(count(sumOf([e[w]])), true))]), null, [6, 30, 30, 10, 8, 8, 8])}`;
+}
+const grouped = list => [...GROUPS, ''].map(g => ({ name: g || ask('বিষয়শ্রেণি নির্ধারণ করুন'), list: list.filter(f => (GROUPS.includes(f.x.information.Category) ? f.x.information.Category : '') === g) })).filter(g => g.list.length);
+const directorsOf = x => people(x.information['Director names']).map(d => d.split(',')[0]).filter(Boolean);
+
+/* id: name on the page, the kinds of period it is for, sideways paper, and the page itself. */
+const MAKE = {
+  items: { name: 'Item-wise progress (খাতভিত্তিক অগ্রগতি)', wide: true, page: (list, p) => `${letterhead()}<p><b>বিষয়ঃ বার্ড-এর প্রায়োগিক গবেষণা/প্রকল্পসমূহের উল্লেখযোগ্য (খাতভিত্তিক) অর্জন সংক্রান্ত ${{ Monthly: 'মাসিক', Quarterly: 'ত্রৈমাসিক', 'Six-monthly': 'ষাণ্মাসিক', Year: 'বার্ষিক' }[V.m.type]} প্রতিবেদন প্রেরণ প্রসঙ্গে।</b></p>
+    <p>উপর্যুক্ত বিষয়ের আলোকে বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড)-এর প্রায়োগিক গবেষণা/প্রকল্প কার্যক্রমের উল্লেখযোগ্য ${periodBn(p).kind} (${periodBn(p).months}) অর্জন নিম্নে উল্লেখ করা হলো।</p>
+    ${grid(['ক্রঃ নং', 'প্রায়োগিক গবেষণার নাম', 'প্রায়োগিক গবেষণার মেয়াদ, বাজেট, এলাকা', `${periodBn(p).months} সময়ের অগ্রগতি/অর্জন`], list.map((f, i) => [td(count(i + 1) + '.'), td(esc(f.x.name)),
+      td([f.x.information.Duration ? esc(f.x.information.Duration) : ask('মেয়াদ'), `${f.budget === null ? ask('বাজেট') : amount(f.budget) + ' লক্ষ টাকা'} (${yearBn(p.first)})`, f.x.information['Research area'] ? lines(f.x.information['Research area']) : ask('এলাকা')].join('<br>')),
+      td(f.reported ? points([...achievements(f), money(f)]) : ask(noReport))]), null, [6, 24, 20, 50])}${signatures()}` },
+  village: { name: 'Gram Unnayan progress report (গ্রাম উন্নয়ন)', page: (list, p) => {
+    const groups = grouped(list), no = (i, j) => bnNum(`${i + 1}.${j + 1}`);
+    return `<p class="c"><b>বার্ড কর্তৃক পরিচালিত প্রায়োগিক গবেষণাসমূহের ${periodBn(p).kind} (${periodBn(p).months}) অগ্রগতি প্রতিবেদন</b></p>
+    <p>প্রতিষ্ঠালগ্ন থেকে বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড) পল্লী উন্নয়নের উদ্ভাবনী এবং টেকসই মডেল তৈরির লক্ষ্যে তার কাজের ম্যান্ডেট অনুযায়ী প্রায়োগিক গবেষণা পরিচালনা করে আসছে। এটি বার্ডের তিনটি প্রধান কাজের মধ্যে অন্যতম। প্রায়োগিক গবেষণার প্রধান বৈশিষ্ট্য হলো বৃহৎ পরিসরে উন্নয়ন ধারণাগুলো প্রয়োগ করার পূর্বে সেগুলোর ব্যবহারিক উপযোগিতা ছোট পরিসরে পরীক্ষা-নিরীক্ষা করে দেখা। চলতি ${yearBn(p.first)} অর্থবছরে ${count(list.length)}টি প্রায়োগিক গবেষণা বাস্তবায়নাধীন রয়েছে।</p>
+    <h3>${yearBn(p.first)} অর্থবছরে বার্ডের চলমান প্রায়োগিক গবেষণা</h3>
+    ${grid(['ক্রঃ নং', 'প্রায়োগিক গবেষণার শিরোনাম', 'বাস্তবায়নকাল', 'প্রায়োগিক গবেষক(গণ)'], groups.flatMap((g, i) => [[`<td colspan="4"><b>${count(i + 1)}. ${g.name}</b></td>`], ...g.list.map((f, j) => [td(no(i, j)), td(quoted(f.x)), td(f.x.information.Duration ? esc(f.x.information.Duration) : ask('মেয়াদ')), td(directorsOf(f.x).map(esc).join('<br>') || ask('নাম'))])]), null, [8, 48, 20, 24])}
+    <h2 class="c">বার্ডের প্রায়োগিক গবেষণা কার্যক্রমের ${periodBn(p).months} সময়ের অগ্রগতি</h2>
+    ${groups.map((g, i) => `<h3>${count(i + 1)}. ${g.name} বিষয়ক প্রায়োগিক গবেষণা</h3>${g.list.map((f, j) => { const did = achievements(f); return `<p><b>${no(i, j)} শিরোনাম: ${quoted(f.x)} শীর্ষক প্রায়োগিক গবেষণা</b></p>
+      <p><b>উদ্দেশ্য:</b> ${f.x.information.Objectives ? lines(f.x.information.Objectives) : ask('উদ্দেশ্য')}${f.x.information['Research area'] ? `<br>প্রায়োগিক গবেষণা এলাকা: ${lines(f.x.information['Research area'])}।` : ''}</p>
+      <p><b>অগ্রগতি:</b> ${!f.reported ? ask(noReport) : did.length ? did.map(t => /[।.!?]$/.test(t) ? t : t + '।').join(' ') : ask('অগ্রগতি')}</p>`; }).join('')}`).join('')}`;
+  } },
+  charter: { name: "Citizen's Charter (সিটিজেন চার্টার)", wide: true, page: (list, p) => {
+    const farm = list.map(f => ({ f, courses: f.events.filter(e => e.kind === EVENTS[0] && /^কৃষিজ/.test(e.trade)) })), going = 'সেবাটি অব্যাহত থাকবে।', write = ask('অগ্রগতি লিখুন');
+    const advice = farm.flatMap(({ f, courses }) => [...(courses.length ? [`${quoted(f.x)} শীর্ষক প্রায়োগিক গবেষণার আওতায় ${courses.map(e => `“${esc(e.title)}”`).join(', ')} বিষয়ে ${count(courses.length)}টি প্রশিক্ষণ কোর্স আয়োজন করা হয়েছে।`] : []), ...f.advice.map(a => `${quoted(f.x)}: ${lines(a)}`)]);
+    const earn = list.filter(f => f.earn_all), loan = list.filter(f => f.lent), all = (l, id) => sumOf(l.map(f => f[id]));
+    const rows = [['২.১.২', 'নাগরিক সেবা', 'ক) বিশ্ববিদ্যালয়ের শিক্ষার্থীদের ইন্টার্নশীপ', write, ''], ['২.২.২', 'প্রাতিষ্ঠানিক সেবা', 'ক) এ্যাডভাইজারী সার্ভিস', write, going], ['', '', 'খ) প্রায়োগিক গবেষণা এবং কর্মসূচি মূল্যায়ন', write, going], ['', '', 'গ) কৃষি বিষয়ক পরামর্শ', advice.length ? points(advice) : write, going],
+      ['', '', 'ঘ) প্রকল্প ও কর্মসূচির সম্ভাব্যতা যাচাই', write, ''], ['', '', 'ঙ) বেজলাইন সার্ভে', write, ''], ['', '', 'চ) প্রতিবেদন প্রণয়ন ও তথ্য সংগ্রহ', write, going], ['২.২.৩', 'প্রাতিষ্ঠানিক সেবা', 'ক) কৃষি ক্ষেত্রে প্রযুক্তি উন্নয়ন সহায়তা', write, ''],
+      ['', '', 'খ) উদ্যোক্তা উন্নয়নে সহায়তা', earn.length ? `${count(earn.length)}টি প্রায়োগিক গবেষণার আওতায় ${count(all(earn, 'earn_all'))} জন সুফলভোগী আয়বর্ধনমূলক কর্মকাণ্ডে নিয়োজিত আছেন।` : write, ''],
+      ['', '', 'গ) ক্ষুদ্র ঋণ প্রাপ্তিতে সহায়তা', loan.length ? `${count(loan.length)}টি প্রায়োগিক গবেষণার আওতায় সুফলভোগীদের মাঝে মোট ${amount(all(loan, 'lent'))} লক্ষ টাকা ঋণ প্রদান করা হয়েছে।` : write, '']];
+    return `${letterhead(`সিটিজেন চার্টার সংক্রান্ত ${periodBn(p).kind} প্রতিবেদন (${periodBn(p).months})`)}${grid(['সেবার ক্রঃ নং', 'প্রতিশ্রুত সেবার ধরন', 'সেবার নাম', `${periodBn(p).months} অগ্রগতি`, 'পরিকল্পনা'], rows.map(r => r.map(c => td(c))), null, [8, 12, 20, 44, 16])}${signatures()}`;
+  } },
+  survey: { name: 'Economic Survey, Bangla (অর্থনৈতিক সমীক্ষা)', page: (list, p) => `${letterhead(`বিষয়: বাংলাদেশ অর্থনৈতিক সমীক্ষার বাংলা সংস্করণে অন্তর্ভুক্তির লক্ষ্যে বার্ডের ${yearBn(p.first)} অর্থবছরের কার্যক্রমের তথ্য`)}
+    <p>প্রতিষ্ঠালগ্ন থেকে ${monthName(p.last)} ${bnNum(p.last.slice(0, 4))} পর্যন্ত বার্ড মোট ${ask('সংখ্যা')}টি গবেষণা সম্পন্ন করেছে। ${yearBn(p.first)} অর্থবছরে ${ask('সংখ্যা')}টি গবেষণা পরিচালিত হচ্ছে এবং ${ask('সংখ্যা')}টি গবেষণা সম্পন্ন হয়েছে।</p>
+    <p>গবেষণালব্ধ ফলাফলের প্রয়োগ ও টেকসই পল্লী উন্নয়ন মডেল তৈরির লক্ষ্যে বার্ড ${yearBn(p.first)} অর্থবছরে ${GROUPS.join(', ')} বিষয়ক ${count(list.length)}টি প্রায়োগিক গবেষণা পরিচালনা করছে; তন্মধ্যে ${list.slice(0, 8).map(f => quoted(f.x)).join(', ')} ${ask('প্রয়োজনে নামগুলো বদলান')} উল্লেখযোগ্য।</p>
+    <p>${facts(list)}</p>
+    <p>বার্ড ${yearBn(p.first)} অর্থবছরে স্বল্প ও দীর্ঘ মেয়াদি ${ask('সংখ্যা')}টি প্রশিক্ষণ কর্মসূচি বাস্তবায়ন করেছে এবং এতে ${ask('পুরুষ')} জন পুরুষ এবং ${ask('নারী')} জন নারীসহ মোট ${ask('মোট')} জন প্রশিক্ষণার্থী অংশগ্রহণ করেছেন।</p>${basis(list)}
+    <p>পরিচালক (প্রকল্প)</p>` },
+  surveyEn: { name: 'Economic Survey, English', page: (list, p) => {
+    const y = julyOf(p.first) + '-' + (julyOf(p.first) + 1), t = id => totals(list, COLUMNS.find(c => c[0] === id)), n = v => (v || 0).toLocaleString('en-IN'), l = v => (v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), got = list.filter(f => f.reported).length;
+    return `<p class="c"><b>Bangladesh Academy for Rural Development (BARD)</b><br>Kotbari, Cumilla</p><p class="c"><b>Economic Survey ${y}</b></p>
+    <p>From its inception to ${Object.keys(MON)[p.last.slice(5) - 1]} ${p.last.slice(0, 4)}, BARD has completed ${ask('number')} research projects.</p>
+    <p>With the aim of applying research findings and creating sustainable models, BARD is conducting ${list.length} action research projects in the fiscal year ${y}, related to demonstration and extension, development of institutional systems, and introduction of productivity enhancement methods.</p>
+    <p>Under these action research projects, ${n(t('train'))} training courses were organized for ${n(t('train_all'))} participants, including ${n(t('train_men'))} men and ${n(t('train_women'))} women. Loans of BDT ${l(t('lent'))} lakh were disbursed and BDT ${l(t('repaid'))} lakh was recovered, while beneficiaries deposited BDT ${l(t('saved'))} lakh in savings.</p>
+    <p>BARD implemented ${ask('number')} short and long-term training programmes in the ${y} fiscal year, in which ${ask('total')} trainees, including ${ask('men')} men and ${ask('women')} women, participated.</p>${got < list.length ? `<p>Note: based on reports from ${got} of ${list.length} action research projects.</p>` : ''}
+    <p>Director (Project)</p>`;
+  } },
+  training: { name: 'Training (প্রশিক্ষণ)', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণার আওতায় প্রশিক্ষণ, সেমিনার ও কর্মশালা সংক্রান্ত প্রতিবেদন', () => ['train', 'train_women', 'train_men', 'train_all', 'seminar', 'seminar_all', 'workshop', 'workshop_all'], byTrade) },
+  loans: { name: 'Loans and savings (ঋণ ও সঞ্চয়)', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণার আওতায় ঋণ প্রদান, আদায় ও সঞ্চয় সংক্রান্ত প্রতিবেদন', () => ['lentTo', 'lent', 'repaidBy', 'repaid', 'savedBy', 'saved', 'owed']) },
+  money: { name: 'Budget and physical progress (আর্থিক ও ভৌত অগ্রগতি)', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণাসমূহের আর্থিক ও ভৌত অগ্রগতি প্রতিবেদন', () => ['budget', 'plan', 'spent', 'planShare', 'since', 'sinceShare', 'done']) },
+  own: { name: 'Choose the columns yourself', wide: true, excel: true, page: tableOf('প্রায়োগিক গবেষণাসমূহের অগ্রগতি সংক্রান্ত প্রতিবেদন', () => V.m.cols) },
+};
+function facts(list) {
+  const t = id => totals(list, COLUMNS.find(c => c[0] === id)) || 0;
+  return `প্রায়োগিক গবেষণাসমূহের আওতায় ${count(t('train'))}টি প্রশিক্ষণ কোর্সে ${count(t('train_men'))} জন পুরুষ এবং ${count(t('train_women'))} জন নারীসহ মোট ${count(t('train_all'))} জন প্রশিক্ষণার্থী অংশগ্রহণ করেছেন। সুফলভোগীদের মাঝে ${amount(t('lent'))} লক্ষ টাকা ঋণ প্রদান, ${amount(t('repaid'))} লক্ষ টাকা ঋণ আদায় এবং ${amount(t('saved'))} লক্ষ টাকা সঞ্চয় জমা হয়েছে।`;
+}
+
+function ministryPage() {
+  const m = V.m, p = chosen(), kinds = [['Monthly', 'One month'], ['Quarterly', 'One quarter'], ['Six-monthly', 'Six months'], ['Year', 'Financial year so far']];
+  const pick = (name, label, list, now) => `<label for="m-${name}">${label}<select id="m-${name}" name="${name}">${list.map(([v, t]) => `<option value="${esc(v)}" ${v === now ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  return `<h1>Ministry reports</h1><p class="mute">Choose a report and a period. The portal fills it in from the reports the projects sent, and you can correct it before you download it.</p>
+  <form class="box" id="ministryForm">${pick('kind', 'Report', Object.entries(MAKE).map(([id, r]) => [id, r.name]), m.kind)}${pick('type', 'Period', kinds, m.type)}${pick('period', 'Which one', periodsFor(m.type).map(q => [q.id, q.label]), p.id)}
+  ${m.kind === 'own' ? `<fieldset class="full" style="border:0;padding:0;margin:0"><legend style="font-weight:600">Columns</legend><div class="checks" translate="no">${COLUMNS.map(c => `<label><input type="checkbox" id="c-${c[0]}" name="col" value="${c[0]}" ${m.cols.includes(c[0]) ? 'checked' : ''}> ${c[1]}</label>`).join('')}</div></fieldset>` : ''}
+  <div class="full checks" style="display:block"><label><input type="checkbox" id="m-waiting" name="waiting" ${m.waiting ? 'checked' : ''}> <span>Also use reports that you have not accepted yet</span></label></div>
+  <div class="full"><button>Make the report</button></div></form>${m.data ? `<div class="hint" id="mnotes"></div>
+  <div class="paper sheet" id="msheet" contenteditable="true" spellcheck="false" translate="no" lang="bn" role="textbox" aria-multiline="true" aria-label="The report"></div>
+  <div class="bar"><span>Click in the report to correct it. Fill in or delete the yellow parts.</span>${MAKE[m.kind].excel ? '<button class="alt" data-act="mexcel">Download Excel</button>' : ''}<button data-act="mword">Download Word</button></div>` : ''}`;
+}
+async function makeReport() {
+  const p = chosen();
+  if (V.m.kind === 'own' && !V.m.cols.length) return toast('Choose at least one column.');
+  V.m.period = p.id; V.m.data = await api('figures', { first: p.first, last: p.last, waiting: V.m.waiting }); draw();
+  $('mnotes').scrollIntoView({ block: 'start' });
+}
+/* Fills in the page, and lists above it whatever would make its totals wrong. */
+function paper() {
+  const p = chosen(), had = id => V.m.data.reports.some(r => r.projectId === id);
+  const list = D.projects.filter(x => (x.active && x.from <= p.last) || had(x.id)).map(x => figures(x, p)), names = l => l.map(f => `<li translate="no">${esc(f.x.name)}</li>`).join('');
+  $('msheet').innerHTML = MAKE[V.m.kind].page(list, p);
+  const none = list.filter(f => !f.reported), part = list.filter(f => f.reported && f.missing.length), over = list.filter(f => f.sinceShare > 100), old = list.filter(f => f.unsorted), words = V.m.kind === 'items' || V.m.kind === 'village';
+  const bare = words ? list.filter(f => !f.x.information.Duration || (V.m.kind === 'village' && !f.x.information.Category)) : [];
+  const more = (title, l) => l.length ? `<details><summary>${title}</summary><ul>${names(l)}</ul></details>` : '';
+  $('mnotes').innerHTML = `<p><b>${list.length - none.length} of ${list.length} projects are in this report.</b></p>${V.m.data.unread ? `<p>${V.m.data.unread} more report${V.m.data.unread > 1 ? 's are' : ' is'} waiting for your review and not counted.</p>` : ''}
+  ${more(`No report for this period: ${none.length}`, none)}${part.length ? `<details><summary>Some months are missing: ${part.length}</summary><ul>${part.map(f => `<li translate="no">${esc(f.x.name)}: ${f.missing.map(m => monthName(m)).join(', ')}</li>`).join('')}</ul></details>` : ''}
+  ${more(`Spent more than the budget, please check: ${over.length}`, over)}${more(`Events not marked as training, seminar or workshop, so not counted: ${old.length}`, old)}${more(`Duration or category missing in the project information: ${bare.length}`, bare)}`;
+}
+
+/* ---------- Word and Excel files, made in the browser ---------- */
+const fileName = () => (MAKE[V.m.kind].name.replace(/\s*\(.*\)/, '') + ' - ' + chosen().label).replace(/[\\/:*?"<>|]/g, '');
+function saveAs(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); }
+const xml = v => String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', OFFICE = 'http://schemas.openxmlformats.org/', REL = OFFICE + 'officeDocument/2006/relationships';
+const relations = list => `${XML}<Relationships xmlns="${OFFICE}package/2006/relationships">${list.map(([type, to], i) => `<Relationship Id="rId${i + 1}" Type="${REL}/${type}" Target="${to}"/>`).join('')}</Relationships>`;
+const contents = list => `${XML}<Types xmlns="${OFFICE}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${list.map(([part, type]) => `<Override PartName="${part}" ContentType="application/vnd.openxmlformats-officedocument.${type}+xml"/>`).join('')}</Types>`;
+/* Word and Excel files are zip files. The parts are small, so they are stored without compression. */
+function zip(files, type) {
+  const crcs = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const out = [], list = []; let at = 0;
+  const head = (sign, parts) => { const v = new DataView(new ArrayBuffer(4 + parts.reduce((n, p) => n + p[1], 0))); v.setUint32(0, sign, true); let i = 4; parts.forEach(([n, size]) => { size === 2 ? v.setUint16(i, n, true) : v.setUint32(i, n, true); i += size; }); return new Uint8Array(v.buffer); };
+  Object.entries(files).forEach(([name, text]) => {
+    const label = new TextEncoder().encode(name), data = new TextEncoder().encode(text); let crc = ~0;
+    for (const b of data) crc = crcs[(crc ^ b) & 255] ^ (crc >>> 8);
+    const same = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x21, 2], [~crc >>> 0, 4], [data.length, 4], [data.length, 4], [label.length, 2], [0, 2]];
+    const local = head(0x04034b50, same); out.push(local, label, data);
+    list.push(head(0x02014b50, [[20, 2], ...same, [0, 2], [0, 2], [0, 2], [0, 4], [at, 4]]), label); at += local.length + label.length + data.length;
+  });
+  const size = list.reduce((n, p) => n + p.length, 0);
+  return new Blob([...out, ...list, head(0x06054b50, [[0, 2], [0, 2], [list.length / 2, 2], [list.length / 2, 2], [size, 4], [at, 4], [0, 2]])], { type });
+}
+function wordFile(sheet) {
+  const wide = MAKE[V.m.kind].wide, page = wide ? [16838, 11906] : [11906, 16838], room = page[0] - 1700;
+  const runs = (node, bold, mark) => [...node.childNodes].map(n => {
+    if (n.nodeType === 3) { const t = n.data.replace(/\s+/g, ' '); return t ? `<w:r><w:rPr>${bold ? '<w:b/><w:bCs/>' : ''}${mark ? '<w:highlight w:val="yellow"/>' : ''}</w:rPr><w:t xml:space="preserve">${xml(t)}</w:t></w:r>` : ''; }
+    return n.nodeName === 'BR' ? '<w:r><w:br/></w:r>' : n.nodeType === 1 ? runs(n, bold || /^(B|STRONG|TH|H\d)$/.test(n.nodeName), mark || n.nodeName === 'MARK') : '';
+  }).join('');
+  const para = (body, more = '') => `<w:p><w:pPr>${more}</w:pPr>${body}</w:p>`;
+  const BLOCK = /^(P|DIV|UL|OL|LI|TABLE|H\d)$/;
+  // Text typed straight into the page may have no paragraph of its own, so loose pieces are gathered into one.
+  const blocks = (node, side, tight) => {
+    const out = []; let loose = [];
+    const flush = () => { const box = document.createElement('p'); loose.forEach(n => box.append(n.cloneNode(true))); loose = []; if (box.textContent.trim()) out.push(para(runs(box, node.nodeName === 'TH'), (tight ? '<w:spacing w:after="0"/>' : '') + (node.nodeName === 'TH' ? '<w:jc w:val="center"/>' : side ? `<w:jc w:val="${side}"/>` : ''))); };
+    node.childNodes.forEach(n => {
+      if (!BLOCK.test(n.nodeName)) return void loose.push(n);
+      flush();
+      if (n.nodeName === 'TABLE') out.push(tableXml(n), para(''));
+      else if (/^[UO]L$/.test(n.nodeName)) n.querySelectorAll('li').forEach(li => out.push(para(`<w:r><w:t xml:space="preserve">• </w:t></w:r>${runs(li)}`, '<w:spacing w:after="40"/><w:ind w:left="240" w:hanging="240"/>')));
+      else if ([...n.children].some(c => BLOCK.test(c.nodeName))) out.push(...blocks(n, side, tight));
+      else if (n.textContent.trim()) out.push(para(runs(n, /^H/.test(n.nodeName)), (/^H/.test(n.nodeName) ? '<w:keepNext/>' : '') + (tight ? '<w:spacing w:after="0"/>' : '') + (n.classList.contains('c') ? '<w:jc w:val="center"/>' : '')));
+    });
+    flush(); return out;
+  };
+  const tableXml = t => {
+    const count = Math.max(...[...t.rows].map(r => [...r.cells].reduce((n, c) => n + c.colSpan, 0))), given = (t.dataset.w || '').split(',').map(Number), parts = given.length === count ? given : Array(count).fill(1), whole = parts.reduce((a, b) => a + b, 0), widths = parts.map(p => Math.floor(room * p / whole)), line = t.classList.contains('plain') ? 'nil' : 'single';
+    return `<w:tbl><w:tblPr><w:tblW w:w="${room}" w:type="dxa"/>${line === 'nil' ? '' : `<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(s => `<w:${s} w:val="single" w:sz="4" w:space="0" w:color="000000"/>`).join('')}</w:tblBorders>`}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${widths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${[...t.rows].map(r => { let at = 0; return `<w:tr><w:trPr>${MAKE[V.m.kind].excel ? '<w:cantSplit/>' : ''}${r.parentNode.nodeName === 'THEAD' ? '<w:tblHeader/>' : ''}</w:trPr>${[...r.cells].map(c => { const w = widths.slice(at, at += c.colSpan).reduce((a, b) => a + b, 0), body = blocks(c, line === 'nil' ? 'center' : c.classList.contains('r') ? 'right' : '', true).join(''); return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${c.colSpan > 1 ? `<w:gridSpan w:val="${c.colSpan}"/>` : ''}${c.nodeName === 'TH' ? '<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>' : ''}</w:tcPr>${line === 'nil' ? para('') + para('') : ''}${body && !body.endsWith('</w:tbl>') ? body : para('')}</w:tc>`; }).join('')}</w:tr>`; }).join('')}</w:tbl>`;
+  };
+  const font = '<w:rFonts w:ascii="Kalpurush" w:hAnsi="Kalpurush" w:eastAsia="Kalpurush" w:cs="Kalpurush"/>', w = 'xmlns:w="' + OFFICE + 'wordprocessingml/2006/main"';
+  return zip({
+    '[Content_Types].xml': contents([['/word/document.xml', 'wordprocessingml.document.main'], ['/word/styles.xml', 'wordprocessingml.styles']]),
+    '_rels/.rels': relations([['officeDocument', 'word/document.xml']]), 'word/_rels/document.xml.rels': relations([['styles', 'styles.xml']]),
+    'word/styles.xml': `${XML}<w:styles ${w}><w:docDefaults><w:rPrDefault><w:rPr>${font}<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:bidi="bn-BD"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`,
+    'word/document.xml': `${XML}<w:document ${w}><w:body>${blocks(sheet).join('')}<w:sectPr><w:pgSz w:w="${page[0]}" w:h="${page[1]}"${wide ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`,
+  }, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+/* One sheet for each table. Numbers are written as numbers, so Excel can add them up. */
+function excelFile(sheet) {
+  const tables = [...sheet.querySelectorAll('table:not(.plain)')], letter = n => (n > 25 ? String.fromCharCode(64 + Math.floor(n / 26)) : '') + String.fromCharCode(65 + n % 26), ns = 'xmlns="' + OFFICE + 'spreadsheetml/2006/main"', files = {};
+  const names = tables.map((t, i) => (i ? t.previousElementSibling?.nodeName === 'H3' ? t.previousElementSibling.textContent : 'Table ' + (i + 1) : 'মোট').replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
+  tables.forEach((t, i) => {
+    const rows = [...t.rows].map((r, y) => { let x = 0; return `<row r="${y + 1}">${[...r.cells].map(c => {
+      const ref = letter(x) + (y + 1), text = c.innerText.trim(), n = plain(text), bold = c.nodeName === 'TH' || r.classList.contains('total'); x += c.colSpan;
+      if (text === '-' || !text) return '';
+      if (/^-?\d+(\.\d+)?%?$/.test(n)) return `<c r="${ref}" s="${(/%$/.test(n) ? 4 : n.includes('.') ? 2 : 0) + (bold ? 1 : 0)}"><v>${/%$/.test(n) ? +(parseFloat(n) / 100).toFixed(6) : +n}</v></c>`;
+      return `<c r="${ref}" s="${bold ? 7 : 6}" t="inlineStr"><is><t xml:space="preserve">${xml(text)}</t></is></c>`; }).join('')}</row>`; });
+    const wide = Math.max(...[...t.rows].map(r => [...r.cells].reduce((n, c) => n + c.colSpan, 0)));
+    files[`xl/worksheets/sheet${i + 1}.xml`] = `${XML}<worksheet ${ns}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${Array.from({ length: wide }, (_, n) => `<col min="${n + 1}" max="${n + 1}" width="${/শিরোনাম|নাম$/.test(t.rows[0].cells[n]?.innerText || '') ? 48 : 16}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData></worksheet>`;
+  });
+  const cell = (n, bold) => `<xf numFmtId="${n}" fontId="${bold}" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>`;
+  return zip({
+    '[Content_Types].xml': contents([['/xl/workbook.xml', 'spreadsheetml.sheet.main'], ['/xl/styles.xml', 'spreadsheetml.styles'], ...tables.map((t, i) => [`/xl/worksheets/sheet${i + 1}.xml`, 'spreadsheetml.worksheet'])]),
+    '_rels/.rels': relations([['officeDocument', 'xl/workbook.xml']]), 'xl/_rels/workbook.xml.rels': relations([...tables.map((t, i) => ['worksheet', `worksheets/sheet${i + 1}.xml`]), ['styles', 'styles.xml']]),
+    'xl/workbook.xml': `${XML}<workbook ${ns} xmlns:r="${REL}"><sheets>${names.map((n, i) => `<sheet name="${xml(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`,
+    'xl/styles.xml': `${XML}<styleSheet ${ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Kalpurush"/></font><font><b/><sz val="11"/><name val="Kalpurush"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8">${[0, 2, 164, 0].map(n => cell(n, 0) + cell(n, 1)).join('')}</cellXfs></styleSheet>`,
+    ...files,
+  }, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 
 function minePage() {
@@ -857,6 +1170,9 @@ async function pump() {
 
 /* ---------- Clicks and typing ---------- */
 const acts = {
+  mword: () => saveAs(wordFile($('msheet')), fileName() + '.docx'),
+  mexcel: () => saveAs(excelFile($('msheet')), fileName() + '.xlsx'),
+  mmake: () => makeReport(),
   useEarlier: b => { useEarlier(R.questions.find(q => q.id === b.dataset.q)); keepPlace(draw); changed(); toast('Filled in. Please check the figures.'); },
   useAll: () => {
     R.questions.forEach(q => { if (R.running?.id === q.id ? R.answers[q.id]?.every(r => isBlank(r[R.running.now])) ?? true : isBlank(R.answers[q.id])) useEarlier(q); });
@@ -948,6 +1264,7 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.form?.id === 'ministryForm') { if (t.name === 'type') { V.m.type = t.value; V.m.period = ''; } else if (t.name === 'col') V.m.cols = [...t.form.querySelectorAll('[name=col]:checked')].map(c => c.value); else V.m[t.name] = t.type === 'checkbox' ? t.checked : t.value; V.m.data = null; const key = t.id; draw(); $(key)?.focus(); return; }
   if (t.dataset.q === 'reporter' && t.value === 'other') {
     R.answers.reporter = ''; t.outerHTML = `<input id="${t.id}" data-q="reporter" aria-required="true" placeholder="Name, designation, office">`; $('f-reporter').focus();
   }
@@ -972,6 +1289,7 @@ main.addEventListener('submit', e => {
       const s = V.story, r = await api('saveStory', { id: s.id, projectId: o.projectId, kind: o.kind, title: o.title, text: o.text, photo: (s.newPhoto || '').split(',')[1] || '', removePhoto: !!s.removePhoto, visible: e.submitter?.value !== 'save' });
       await reload(); V.story = V.read = null; draw(); scrollTo(0, 0); return toast(r.status === 'Shown' ? 'Shown in the highlights.' : 'Saved. Project Division will choose whether to show it.');
     }
+    if (e.target.id === 'ministryForm') return makeReport();
     if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: o.newEmails });
     if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new' });
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
@@ -1000,6 +1318,11 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'Ministry reports': 'মন্ত্রণালয়ের প্রতিবেদন', 'Choose a report and a period. The portal fills it in from the reports the projects sent, and you can correct it before you download it.': 'প্রতিবেদন ও সময়কাল বেছে নিন। প্রকল্পগুলোর পাঠানো প্রতিবেদন থেকে পোর্টাল এটি পূরণ করবে, ডাউনলোডের আগে আপনি সংশোধন করতে পারবেন।',
+  'Report': 'প্রতিবেদন', 'Period': 'সময়কাল', 'Which one': 'কোনটি', 'One month': 'এক মাস', 'One quarter': 'এক কোয়ার্টার', 'Six months': 'ছয় মাস', 'Financial year so far': 'চলতি অর্থবছর এ পর্যন্ত', 'Columns': 'কলাম', 'Also use reports that you have not accepted yet': 'এখনো গ্রহণ করেননি এমন প্রতিবেদনও ব্যবহার করুন', 'Make the report': 'প্রতিবেদন তৈরি করুন', 'The report': 'প্রতিবেদন', 'Choose at least one column.': 'অন্তত একটি কলাম বেছে নিন।',
+  'Click in the report to correct it. Fill in or delete the yellow parts.': 'সংশোধন করতে প্রতিবেদনের ভেতরে ক্লিক করুন। হলুদ অংশগুলো পূরণ করুন বা মুছে দিন।', 'Download Excel': 'এক্সেল ডাউনলোড', 'Download Word': 'ওয়ার্ড ডাউনলোড',
+  'Item-wise progress (খাতভিত্তিক অগ্রগতি)': 'খাতভিত্তিক অগ্রগতি', 'Gram Unnayan progress report (গ্রাম উন্নয়ন)': 'গ্রাম উন্নয়ন অগ্রগতি প্রতিবেদন', "Citizen's Charter (সিটিজেন চার্টার)": 'সিটিজেন চার্টার', 'Economic Survey, Bangla (অর্থনৈতিক সমীক্ষা)': 'অর্থনৈতিক সমীক্ষা, বাংলা', 'Economic Survey, English': 'অর্থনৈতিক সমীক্ষা, ইংরেজি', 'Training (প্রশিক্ষণ)': 'প্রশিক্ষণ', 'Loans and savings (ঋণ ও সঞ্চয়)': 'ঋণ ও সঞ্চয়', 'Budget and physical progress (আর্থিক ও ভৌত অগ্রগতি)': 'আর্থিক ও ভৌত অগ্রগতি', 'Choose the columns yourself': 'নিজে কলাম বেছে নিন',
+  'Used in the ministry reports. Example: জুলাই ২০২৩ - জুন ২০২৭': 'মন্ত্রণালয়ের প্রতিবেদনে ব্যবহৃত হয়। উদাহরণ: জুলাই ২০২৩ - জুন ২০২৭', 'Used in the ministry reports to group the projects.': 'মন্ত্রণালয়ের প্রতিবেদনে প্রকল্পগুলো ভাগ করতে ব্যবহৃত হয়।',
   'Project Division, BARD': 'প্রকল্প বিভাগ, বার্ড', 'Project reporting portal': 'প্রকল্প প্রতিবেদন পোর্টাল', 'Project Division': 'প্রকল্প বিভাগ', ', Bangladesh Academy for Rural Development (BARD)': ', বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড)', 'Kotbari, Cumilla, Bangladesh': 'কোটবাড়ী, কুমিল্লা, বাংলাদেশ',
   'Project Division, Bangladesh Academy for Rural Development (BARD)': 'প্রকল্প বিভাগ, বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড)', 'Project Division, Bangladesh Academy for Rural Development (BARD), Kotbari, Cumilla': 'প্রকল্প বিভাগ, বাংলাদেশ পল্লী উন্নয়ন একাডেমি (বার্ড), কোটবাড়ী, কুমিল্লা',
   'This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.': 'এটি কোনো সরকারি ওয়েবসাইট নয়। বার্ড, কুমিল্লার চলমান প্রায়োগিক গবেষণার অগ্রগতি প্রতিবেদন সংগ্রহের একটি ওয়েব পোর্টাল।',
@@ -1042,6 +1365,9 @@ const BN = {
 };
 /* Sentences with a name, a date or a number in them. */
 const DAY = '\\d{1,2} [A-Z][a-z]+ \\d{4}', SAY = [
+  [/^(\d+) of (\d+) projects are in this report\.$/, (a, b) => `${bnNum(b)}টি প্রকল্পের মধ্যে ${bnNum(a)}টি এই প্রতিবেদনে আছে।`], [/^(\d+) more reports? (?:is|are) waiting for your review and not counted\.$/, a => `আরও ${bnNum(a)}টি প্রতিবেদন আপনার পর্যালোচনার অপেক্ষায় আছে, গণনা করা হয়নি।`],
+  [/^No report for this period: (\d+)$/, a => 'এই সময়ের প্রতিবেদন নেই: ' + bnNum(a)], [/^Some months are missing: (\d+)$/, a => 'কিছু মাসের তথ্য নেই: ' + bnNum(a)], [/^Spent more than the budget, please check: (\d+)$/, a => 'বাজেটের চেয়ে বেশি ব্যয়, মিলিয়ে দেখুন: ' + bnNum(a)],
+  [/^Events not marked as training, seminar or workshop, so not counted: (\d+)$/, a => 'প্রশিক্ষণ, সেমিনার বা কর্মশালা চিহ্নিত নয়, তাই গণনা করা হয়নি: ' + bnNum(a)], [/^Duration or category missing in the project information: (\d+)$/, a => 'প্রকল্পের তথ্যে মেয়াদ বা বিষয়শ্রেণি নেই: ' + bnNum(a)], [/^Financial year (\d{4}-\d{4})$/, a => 'অর্থবছর ' + bnNum(a)],
   [/^(\d+) of (\d+) reports received for (.+)\.$/, (a, b, c) => `${when(c)}: ${bnNum(b)}টির মধ্যে ${bnNum(a)}টি প্রতিবেদন পাওয়া গেছে।`],
   [/^(\d+) reports? to send$/, a => `${bnNum(a)}টি প্রতিবেদন পাঠাতে হবে`], [/^(\d+) projects? assigned to you$/, a => `আপনার ${bnNum(a)}টি প্রকল্প`], [/^(\d+) stor(?:y is|ies are) waiting for you to choose\.$/, a => `${bnNum(a)}টি লেখা আপনার সিদ্ধান্তের অপেক্ষায় আছে।`],
   [/^(Monthly|Quarterly|Six-monthly) report$/, a => WORD[a] + ' প্রতিবেদন'], [/^(Monthly|Quarterly|Six-monthly) report, (.+)\. Due (.+)\.$/, (a, b, c) => `${WORD[a]} প্রতিবেদন, ${when(b)}। শেষ তারিখ ${when(c)}।`],
@@ -1101,7 +1427,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261228192755';
+const BUILD = '20261229042111';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
@@ -1111,7 +1437,7 @@ async function newest(always) {
   // The address holds the version already asked for, so the page never reloads twice for the same one.
   if (!build || build <= BUILD || new URLSearchParams(location.search).get('v') === build) return;
   const go = () => { location.replace(location.pathname + '?v=' + build + location.hash); return new Promise(() => {}); };
-  const typing = R?.canEdit || V.edit || V.info || V.story || $('budgetForm') || $('setupForm') || $('rnote');
+  const typing = R?.canEdit || V.edit || V.info || V.story || $('budgetForm') || $('setupForm') || $('msheet') || $('rnote');
   if (!typing && !dirty && !uploading()) return go();
   $('fresh').innerHTML = R?.canEdit ? '<span>The portal has been updated.</span><button>Save my draft and update</button>' : '<span>The portal has been updated. Save your changes here first.</span><button>Update now</button>'; $('fresh').hidden = false;
   $('fresh').querySelector('button').onclick = e => busy(e.target, async () => { if (!canLeave()) return; await leave(); await go(); });
