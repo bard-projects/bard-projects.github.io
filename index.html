@@ -58,7 +58,7 @@ section>.banner{margin:calc(-1*clamp(18px,2.6vw,30px)) calc(-1*clamp(18px,2.6vw,
 .months i{display:flex;flex-direction:column;justify-content:end;height:78px;background:var(--soft);border-radius:8px;overflow:hidden}.months i span{background:var(--c)}.months button>span{color:var(--mute);font-weight:500}
 .months [aria-pressed=true]{background:var(--fill);color:var(--onfill)}.months [aria-pressed=true]>span{color:inherit}
 .item{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1.5fr) 116px;gap:6px 20px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
-.months2{display:flex;flex-wrap:wrap;gap:10px 24px;margin:6px 0}.month{position:relative;flex:0 1 270px}.month>span{display:block;font-size:15px}.month>button{width:100%}.cal{position:absolute;z-index:5;top:100%;left:0;margin-top:6px;width:290px;max-width:calc(100vw - 72px);padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 10px 30px #0004}.cal .year{display:flex;gap:8px;margin-bottom:10px}.cal .year button{min-width:44px;padding:0}.cal .twelve{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cal button.alt{min-height:42px;padding:4px;font-size:15px}.cal [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}.wa{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.wa button.alt{min-height:40px;padding:6px 16px;font-size:16px}.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
+.months2{display:flex;flex-wrap:wrap;gap:10px 24px;margin:6px 0}.month{position:relative;flex:0 1 270px}.month>span{display:block;font-size:15px}.month>button{width:100%}.cal{position:absolute;z-index:5;top:100%;left:0;margin-top:6px;width:290px;max-width:calc(100vw - 72px);padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 10px 30px #0004}.cal .year{display:flex;gap:8px;margin-bottom:10px}.cal .year button{min-width:44px;padding:0}.cal .twelve{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cal button.alt{min-height:42px;padding:4px;font-size:15px}.cal [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}.wa{position:relative;display:inline-block;margin:4px 0 4px 8px;vertical-align:middle}.wa summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px;border:1.5px solid var(--line);border-radius:99px;font-size:15px;font-weight:600;cursor:pointer;list-style:none;white-space:nowrap}.wa summary::-webkit-details-marker{display:none}.wa summary::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.wa[open] summary::after{transform:translateY(2px) rotate(225deg)}.wa summary:hover,.wa[open] summary{background:var(--soft);border-color:#1fa855}.wa .menu{position:absolute;z-index:6;top:100%;left:0;margin-top:6px;min-width:100%;width:max-content;max-width:min(320px,calc(100vw - 72px));padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 10px 30px #0004}.wa .menu p{margin:4px 10px 6px;font-size:14px;color:var(--mute)}.wa .menu small{padding:4px 10px}.wa .menu button small{padding:0;font-weight:400;overflow-wrap:anywhere}.wa .menu button svg{flex:none}.wa .menu button{display:flex;gap:10px;align-items:center;justify-content:flex-start;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:16px;font-weight:600;text-align:left}.wa .menu button:hover,.wa .menu button:focus-visible{background:var(--soft)}.list:has(.wa[open]){overflow:visible}.item small{display:block;color:var(--mute);font-size:15px;overflow-wrap:anywhere}
 .pic{display:flex;gap:16px;align-items:center}.pic svg{width:72px;height:72px;border-radius:16px;flex:none}
 .tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:15px;font-weight:700;background:#e3ebe5;color:#2c4439}
 .tag.Accepted{background:#c9efb0;color:#1c4a10}.tag.Submitted{background:#bfe8f7;color:#0b4359}.tag.Returned{background:#ffd9a8;color:#6a3500}.tag.late{background:#c2321a;color:#fff}
@@ -141,7 +141,7 @@ body.welcome main{padding:0;position:relative;display:flex;flex-direction:column
 #google{color-scheme:light}
 @media(prefers-reduced-motion:no-preference){.scene .spin{animation:spin 9s linear infinite}.scene .bob{animation:bob 4s ease-in-out infinite}.scene .drift{animation:drift 40s ease-in-out infinite alternate}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(-5px)}}@keyframes drift{to{transform:translateX(90px)}}}
 @media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:15px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
-@media(max-width:700px){.banner{grid-template-columns:minmax(0,1fr);min-height:0}.banner>svg{order:-1;height:170px;min-height:0}.banner>div{padding-block:18px}.bar{padding:10px 14px}.bar span{width:100%;font-size:15px}.bar button{flex:1;padding-inline:8px;font-size:16px}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.sub{border-radius:20px}.welcome .hello{grid-template-columns:minmax(0,1fr);gap:16px}header nav{order:3;width:100%}.pic svg{width:56px;height:56px}}
+@media(max-width:700px){.item>div:has(>.wa){position:relative}.wa{position:static}.banner{grid-template-columns:minmax(0,1fr);min-height:0}.banner>svg{order:-1;height:170px;min-height:0}.banner>div{padding-block:18px}.bar{padding:10px 14px}.bar span{width:100%;font-size:15px}.bar button{flex:1;padding-inline:8px;font-size:16px}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.sub{border-radius:20px}.welcome .hello{grid-template-columns:minmax(0,1fr);gap:16px}header nav{order:3;width:100%}.pic svg{width:56px;height:56px}}
 @media print{:root,body{--bg:#fff;--ink:#000;--mute:#333;background:#fff;color:#000}header,footer,.bar,button,#demo,svg{display:none!important}.banner{background:none;color:#000;display:block;min-height:0}section{padding:0}}
 </style>
 </head>
@@ -457,16 +457,21 @@ function board() {
   <div class="months" role="group" aria-label="Choose a period">${[...show].reverse().map((q, i) => { const n = need(q).length, g = got(q).length; return `<button data-act="period" data-v="${q.id}" aria-pressed="${q.id === p.id}" style="--c:${HUES[i % 6]}"><i><span style="height:${n ? g / n * 100 : 0}%"></span></i>${short(q)}<span>${n ? g + '/' + n : 'None due'}</span></button>`; }).join('')}</div></div>
   ${waiting.length && D.today > p.end ? `<p><button class="alt" data-act="remind" data-p="${p.id}">Email a reminder for ${waiting.length} missing report${waiting.length > 1 ? 's' : ''}</button></p>` : ''}
   <div class="list">${rows.map(({ x, s, r }) => `<div class="item"><div class="pic">${tile(x.name)}<div><h3>${esc(x.name)}</h3><small>${x.directors.map(esc).join(', ') || 'No team emails yet'}</small></div></div>
-    <div>${tag(s)}<small>${received(r) ? 'Sent ' + day(r.submittedAt) : r ? 'Last saved ' + day(r.updatedAt) : ''}${r?.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}</small></div>
-    ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}${!received(r) ? whatsapp(x, p) : ''}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
+    <div>${tag(s)}${!received(r) ? whatsapp(x, p) : ''}<small>${received(r) ? 'Sent ' + day(r.submittedAt) : r ? 'Last saved ' + day(r.updatedAt) : ''}${r?.files ? ` · ${r.files} file${r.files > 1 ? 's' : ''}` : ''}</small></div>
+    ${r ? `<button class="${r.status === 'Submitted' ? '' : 'alt'}" data-act="open" data-id="${x.id}" data-p="${p.id}">${r.status === 'Submitted' ? 'Review' : 'View'}</button>` : '<span></span>'}</div>`).join('') || '<p style="padding:16px 0">No project had to report for this period.</p>'}</div>
   <p style="margin-top:20px"><a href="${esc(D.sheetUrl)}" target="_blank" rel="noopener">Open all answers in Google Sheets</a></p>`;
 }
 
 /* WhatsApp opens with the reminder written, and the person presses Send there. Nothing is sent from here. */
+const MAIL = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3" fill="#2f7fd1"/><path d="M5 8.5l7 5 7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BUBBLE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="#1fa855"/><path d="M8 10.5h8M8 13.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>';
+function closeMenus(but) { document.querySelectorAll('details.wa[open]').forEach(d => { if (d !== but) d.open = false; }); }
 function whatsapp(x, p) {
   const list = (x.contacts || []).filter(c => c.mobile);
-  return `<div class="wa">${list.map(c => `<button class="alt" data-act="whatsapp" data-id="${esc(x.id)}" data-p="${p.id}" data-to="${c.mobile}"><span><span>WhatsApp reminder</span>: <span translate="no">${esc(c.name)}</span></span></button>`).join('')
-    || (x.contacts?.length ? '<small>No mobile number in the Faculty tab for this team, so no WhatsApp reminder.</small>' : `<small>To send a WhatsApp reminder, first choose the project director.</small> <button class="link" data-act="info" data-id="${esc(x.id)}">Choose the director</button>`)}</div>`;
+  const mail = x.directors.length ? `<p>Email</p><button data-act="remindOne" data-id="${esc(x.id)}" data-p="${p.id}">${MAIL}<span><span>Email the whole team</span><small translate="no">${x.directors.map(esc).join('<br>')}</small></span></button>` : '';
+  const chat = list.length ? list.map(c => `<button data-act="whatsapp" data-id="${esc(x.id)}" data-p="${p.id}" data-to="${c.mobile}">${BUBBLE}<span translate="no">${esc(c.name)}</span></button>`).join('')
+    : x.contacts?.length ? '<small>No mobile number in the Faculty tab for this team, so no WhatsApp reminder.</small>' : `<small>To send a WhatsApp reminder, first choose the project director.</small><button data-act="info" data-id="${esc(x.id)}">Choose the director</button>`;
+  return `<details class="wa"><summary>Send reminder</summary><div class="menu"><p>WhatsApp</p>${chat}${mail}</div></details>`;
 }
 function reminder(x, p, name) {
   const back = reportOf(x, V.type, p)?.status === 'Returned', late = D.today > p.due, site = location.origin + location.pathname;
@@ -1767,8 +1772,13 @@ const acts = {
   back: async () => { if (!canLeave()) return; await leave(); R = null; store.set('open', null); await reload(); draw(); scrollTo(0, 0); },
   out: async () => { if (!canLeave()) return; await leave(); signOut(); },
   whatsapp: b => {
+    closeMenus();
     const x = D.projects.find(x => x.id === b.dataset.id), name = x.contacts.find(c => c.mobile === b.dataset.to).name;
     open(`https://wa.me/${b.dataset.to}?text=${encodeURIComponent(reminder(x, period(V.type, b.dataset.p), name))}`, '_blank', 'noopener');
+  },
+  remindOne: async b => {
+    const r = await api('remind', { type: V.type, period: b.dataset.p, projectIds: [b.dataset.id] }); closeMenus();
+    toast(r.sent || r.failed ? `${r.sent} reminder${r.sent === 1 ? '' : 's'} sent.` + (r.failed ? ` ${r.failed} could not be sent.` : '') : 'Nobody in this team can sign in yet, so no email was sent.');
   },
   remind: async b => {
     const p = period(V.type, b.dataset.p), ids = D.projects.filter(x => mustReport(x, p) && !received(reportOf(x, V.type, p))).map(x => x.id);
@@ -1824,6 +1834,8 @@ main.addEventListener('paste', e => {
   e.preventDefault(); const box = t.closest('.picker'), row = t.closest('.person');
   row.insertAdjacentHTML('afterend', lines.map(componentRow).join('')); if (!t.value.trim()) row.remove(); picked(box);
 });
+document.addEventListener('click', e => { if (e.target.isConnected) closeMenus(e.target.closest('details.wa')); });
+document.addEventListener('keydown', e => { const d = e.key === 'Escape' && document.querySelector('details.wa[open]'); if (d) { d.open = false; d.querySelector('summary').focus(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b = e.target.closest?.('.month')?.querySelector('[data-act=monthOpen]'); closeCalendars(); b?.focus(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) busy(b, () => acts[b.dataset.act](b)); });
 main.addEventListener('input', e => {
@@ -1917,7 +1929,7 @@ const BN = {
   'Choose each project whose reports this person can fill in and submit.': 'এই ব্যক্তি যেসব প্রকল্পের প্রতিবেদন পূরণ ও জমা দিতে পারবেন সেগুলো বেছে নিন।', 'Add another project': 'আরেকটি প্রকল্প যোগ করুন',
   'Add from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে যোগ করুন', 'Tick a name to add that person. They can sign in as soon as you save, and see only the projects they are ticked for.': 'কাউকে যোগ করতে নামের পাশে টিক দিন। সংরক্ষণ করলেই তিনি সাইন ইন করতে পারবেন এবং শুধু যেসব প্রকল্পে টিক দেওয়া আছে সেগুলো দেখবেন।',
   'Blocked on the People page': 'ব্যবহারকারী পাতায় বন্ধ করা আছে', 'Not available yet, no Gmail in the Faculty tab': 'এখনো যোগ করা যাবে না, Faculty ট্যাবে জিমেইল নেই', 'Add someone who is not in the faculty list': 'ফ্যাকাল্টি তালিকায় নেই এমন কাউকে যোগ করুন',
-  'WhatsApp reminder': 'হোয়াটসঅ্যাপে মনে করিয়ে দিন', 'No mobile number in the Faculty tab for this team, so no WhatsApp reminder.': 'এই টিমের কারও মোবাইল নম্বর Faculty ট্যাবে নেই, তাই হোয়াটসঅ্যাপে মনে করিয়ে দেওয়া যাচ্ছে না।',
+  'Send reminder': 'মনে করিয়ে দিন', 'WhatsApp': 'হোয়াটসঅ্যাপ', 'Email': 'ইমেইল', 'Email the whole team': 'পুরো টিমকে ইমেইল করুন', 'Nobody in this team can sign in yet, so no email was sent.': 'এই টিমের কেউ এখনো সাইন ইন করতে পারেন না, তাই ইমেইল পাঠানো হয়নি।', 'No mobile number in the Faculty tab for this team, so no WhatsApp reminder.': 'এই টিমের কারও মোবাইল নম্বর Faculty ট্যাবে নেই, তাই হোয়াটসঅ্যাপে মনে করিয়ে দেওয়া যাচ্ছে না।',
   'To send a WhatsApp reminder, first choose the project director.': 'হোয়াটসঅ্যাপে মনে করিয়ে দিতে আগে প্রকল্প পরিচালক বেছে নিন।', 'Choose the director': 'পরিচালক বেছে নিন',
   'GPMS three-year targets (জিপিএমএস)': 'জিপিএমএস: তিন বছরের লক্ষ্যমাত্রা', 'Years': 'অর্থবছর', 'This report uses the yearly targets on each project’s information page.': 'এই প্রতিবেদনে প্রতিটি প্রকল্পের তথ্য পাতায় দেওয়া বছরভিত্তিক লক্ষ্যমাত্রা ব্যবহৃত হয়।',
   'Optional. Used in the GPMS report. Leave a box empty if the work does not apply to your project.': 'ঐচ্ছিক। জিপিএমএস প্রতিবেদনে ব্যবহৃত হয়। কাজটি আপনার প্রকল্পে প্রযোজ্য না হলে ঘর খালি রাখুন।',
@@ -2035,7 +2047,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229130741';
+const BUILD = '20261229131444';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
