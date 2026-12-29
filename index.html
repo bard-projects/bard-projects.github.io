@@ -967,16 +967,22 @@ function projectsPage() {
   ${facultyBox()}
   <label class="full" for="pnew">Add someone who is not in the faculty list<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
   <div class="full row"><button>Save project</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
+  ${!e && D.projects.length ? `<div class="box" style="display:block"><label for="pickProject">Choose a project to set its team<select id="pickProject"><option value="">Choose a project…</option>${D.projects.map(p => `<option value="${esc(p.id)}" translate="no">${esc(p.name)}</option>`).join('')}</select></label></div>` : ''}
   <div class="list">${D.projects.map(p => `<div class="item"><div class="pic">${tile(p.name)}<div><h3>${esc(p.name)}</h3><small>${p.directors.map(esc).join(', ') || 'No team emails yet'}</small></div></div><div>${p.active ? (p.budget ? esc(lakh(p.budget)) : 'No budget entered') : 'Closed'}<small>Reports from ${esc(p.from)}</small><button class="link" data-act="info" data-id="${esc(p.id)}">Project information${infoLeft(p) ? ' (not complete)' : ''}</button></div><button class="alt" data-act="edit" data-v="${esc(p.id)}">Edit</button></div>`).join('') || '<p style="padding:16px 0">No projects yet.</p>'}</div>`;
 }
 
+/* One drop-down for each project of a person. */
+function projectRow(id) {
+  return `<div class="person"><select name="projects" aria-label="Project"><option value="">Choose a project…</option>${D.projects.filter(p => p.active || p.id === id).map(p => `<option value="${esc(p.id)}" translate="no" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select><button type="button" class="link" data-act="projectRemove">Remove</button></div>`;
+}
 function peoplePage() {
   const e = V.edit === 'new' ? { email: '', name: '', role: 'Project Management Team', access: true } : D.people.find(p => p.email === V.edit);
   return `<div class="top"><div><h1>People</h1><p class="mute" style="margin:0">Only these Google emails can sign in.</p></div>${e ? '' : '<button data-act="edit" data-v="new">Approve an email</button>'}</div>
-  ${e ? `<form class="box" id="personForm"><label for="uemail">Google email<input id="uemail" name="email" type="email" required value="${esc(e.email)}" ${e.email ? 'readonly' : ''}></label>
+  ${e ? `<form class="box" id="personForm">${e.email ? '' : `<label class="full" for="ufaculty">Choose from the faculty list<select id="ufaculty"><option value="">Someone not in this list…</option>${D.faculty.filter(f => /@(gmail|googlemail)\.com$/.test(f.email || '') && !D.people.some(p => mailbox(p.email) === mailbox(f.email))).map(f => `<option value="${esc(f.email)}" data-name="${esc(f.name)}" translate="no">${esc(f.name)}</option>`).join('')}</select></label>`}<label for="uemail">Google email<input id="uemail" name="email" type="email" required value="${esc(e.email)}" ${e.email ? 'readonly' : ''}></label>
   <label for="uname">Name<input id="uname" name="name" value="${esc(e.name)}"></label>
   <label for="urole">Role<select id="urole" name="role"><option value="Project Management Team">Project Management Team (assigned projects only)</option><option value="Project Division" ${e.role === 'Project Division' ? 'selected' : ''}>Project Division (all projects)</option></select></label>
   <label for="uaccess">Access<select id="uaccess" name="access"><option value="1">Can sign in</option><option value="0" ${e.access ? '' : 'selected'}>Blocked</option></select></label>
+  <div class="full"><b>Projects of this person</b><p class="opt" style="font-size:14px;margin:0">Choose each project whose reports this person can fill in and submit.</p><div class="picker" id="uprojects"><div>${(l => l.length ? l : [{ id: '' }])(D.projects.filter(x => e.email && inTeam(x, e))).map(x => projectRow(x.id)).join('')}</div><button type="button" class="link" data-act="projectAdd">Add another project</button></div></div>
   <div class="full row"><button>Save person</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
   <div class="list">${D.people.map(p => `<div class="item"><div><h3 translate="no">${esc(p.name || p.email)}</h3><small>${esc(p.email)}</small></div><div>${p.access ? esc(p.role) : '<span class="red">Blocked</span>'}<small>${D.projects.filter(x => inTeam(x, p)).map(x => esc(x.name)).join(', ')}</small></div><button class="alt" data-act="edit" data-v="${esc(p.email)}">Edit</button></div>`).join('')}</div>`;
 }
@@ -1247,6 +1253,8 @@ const acts = {
     keepPlace(draw); changed(); toast('Filled in. Please check the figures.');
   },
   personAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', personRow('')); list.lastElementChild.querySelector('select').focus(); },
+  projectAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', projectRow('')); list.lastElementChild.querySelector('select').focus(); },
+  projectRemove: b => { const list = b.closest('.picker').firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = projectRow(''); list.querySelector('select').focus(); },
   personRemove: b => { const box = b.closest('.picker'), list = box.firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = personRow(''); picked(box); list.querySelector('select,input').focus(); },
   budgetList: () => {
     const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
@@ -1337,6 +1345,8 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'pickProject' && t.value) return acts.edit({ dataset: { v: t.value } });
+  if (t.id === 'ufaculty') { $('uemail').value = t.value; $('uname').value = t.selectedOptions[0].dataset.name || ''; return; }
   if (t.form?.id === 'ministryForm') { if (t.name === 'type') { V.m.type = t.value; V.m.period = ''; } else if (t.name === 'col') V.m.cols = [...t.form.querySelectorAll('[name=col]:checked')].map(c => c.value); else V.m[t.name] = t.type === 'checkbox' ? t.checked : t.name === 'start' ? +t.value : t.value; V.m.data = null; const key = t.id; draw(); $(key)?.focus(); return; }
   if (t.dataset.q === 'reporter' && t.value === 'other') {
     R.answers.reporter = ''; t.outerHTML = `<input id="${t.id}" data-q="reporter" aria-required="true" placeholder="Name, designation, office">`; $('f-reporter').focus();
@@ -1345,7 +1355,7 @@ main.addEventListener('change', e => {
     const box = t.previousElementSibling; box.value = t.value; box.dispatchEvent(new Event('input', { bubbles: true })); t.value = '';
   }
   if (t.closest('.comp')) document.querySelectorAll('[data-comp]').forEach(s => { s.innerHTML = componentOptions(); });
-  if (t.matches('.person select')) {
+  if (t.matches('.person select:not([name=projects])')) {
     const box = t.closest('.picker');
     if (t.value === 'other') { t.outerHTML = '<input aria-label="Project director" placeholder="Name, designation, office">'; box.querySelector('.person input:placeholder-shown').focus(); }
     picked(box);
@@ -1364,7 +1374,7 @@ main.addEventListener('submit', e => {
     }
     if (e.target.id === 'ministryForm') return makeReport();
     if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: [o.newEmails, ...f.getAll('faculty')].join('\n') });
-    if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new' });
+    if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new', projects: f.getAll('projects').filter(Boolean) });
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
     if (e.target.id === 'budgetForm') {
       const budgets = Object.fromEntries(budgetBoxes().filter(b => plain(b.value) !== plain(b.defaultValue)).map(b => [b.name, b.value]));
@@ -1392,6 +1402,8 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'Choose a project to set its team': 'টিম ঠিক করতে প্রকল্প বেছে নিন', 'Choose a project…': 'প্রকল্প বেছে নিন…', 'Choose from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে বেছে নিন', 'Projects of this person': 'এই ব্যক্তির প্রকল্পসমূহ',
+  'Choose each project whose reports this person can fill in and submit.': 'এই ব্যক্তি যেসব প্রকল্পের প্রতিবেদন পূরণ ও জমা দিতে পারবেন সেগুলো বেছে নিন।', 'Add another project': 'আরেকটি প্রকল্প যোগ করুন',
   'Add from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে যোগ করুন', 'Tick a name to add that person. They can sign in as soon as you save, and see only the projects they are ticked for.': 'কাউকে যোগ করতে নামের পাশে টিক দিন। সংরক্ষণ করলেই তিনি সাইন ইন করতে পারবেন এবং শুধু যেসব প্রকল্পে টিক দেওয়া আছে সেগুলো দেখবেন।',
   'Blocked on the People page': 'ব্যবহারকারী পাতায় বন্ধ করা আছে', 'Not available yet, no Gmail in the Faculty tab': 'এখনো যোগ করা যাবে না, Faculty ট্যাবে জিমেইল নেই', 'Add someone who is not in the faculty list': 'ফ্যাকাল্টি তালিকায় নেই এমন কাউকে যোগ করুন',
   'WhatsApp reminder': 'হোয়াটসঅ্যাপে মনে করিয়ে দিন', 'No mobile number in the Faculty tab for this team, so no WhatsApp reminder.': 'এই টিমের কারও মোবাইল নম্বর Faculty ট্যাবে নেই, তাই হোয়াটসঅ্যাপে মনে করিয়ে দেওয়া যাচ্ছে না।',
@@ -1509,7 +1521,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229055439';
+const BUILD = '20261229070318';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
