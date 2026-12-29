@@ -372,7 +372,7 @@ function reportGuide(type) {
   add('1.2', `Use one row for each component, and choose its name from the drop-down list. The list comes from the project information. To write another name, choose “Another component (type it)…”. Write what was planned for this ${of} and what was done, both as physical progress (for example 2 trainings, 50 people) and as money in lakh taka. Leave the total spent since July empty and the portal adds it up from earlier reports. If there is no earlier report this financial year, type it. Then write how much of this year’s work is complete, from 0 to 100 per cent. Use the remarks column to explain any delay.`, `প্রতিটি কম্পোনেন্টের জন্য একটি সারি। কম্পোনেন্টের নাম ড্রপ-ডাউন তালিকা থেকে বেছে নিন। তালিকাটি প্রকল্পের তথ্য থেকে আসে। অন্য নাম লিখতে “অন্য কম্পোনেন্ট (লিখুন)…” বেছে নিন। এই ${ofBnR} পরিকল্পনা কী ছিল এবং কতটুকু হয়েছে, তা বাস্তব/ভৌত (যেমন ২টি প্রশিক্ষণ, ৫০ জন) ও আর্থিক (লক্ষ টাকায়) দুইভাবেই লিখুন। জুলাই থেকে ক্রমপুঞ্জিত আর্থিক অগ্রগতি খালি রাখলে পোর্টাল আগের প্রতিবেদন থেকে যোগ করে নেবে। চলতি অর্থবছরে আগের কোনো প্রতিবেদন না থাকলে নিজে লিখুন। এরপর চলতি অর্থবছরের কাজের শতকরা কত ভাগ শেষ হয়েছে, তা ০ থেকে ১০০-এর মধ্যে লিখুন। বিলম্ব হলে কারণ মন্তব্যের ঘরে লিখুন।`);
   add('1.3', 'Choose yes or no. If yes, use one row for each training, seminar or workshop, and choose which of the three it was. Seminars and workshops are then not counted as training.', 'হ্যাঁ বা না বেছে নিন। হ্যাঁ হলে প্রতিটি প্রশিক্ষণ, সেমিনার বা কর্মশালার জন্য আলাদা সারি দিন এবং ধরন বেছে নিন। তাহলে সেমিনার ও কর্মশালার সংখ্যা প্রশিক্ষণের সঙ্গে মিশবে না।');
   add('1.4', `Choose yes or no. If yes, write the loans given, loans recovered and savings of this ${of} only. The outstanding loan is the full amount still unpaid on the last day of the ${of}. Write 0 if nothing is unpaid.`, `হ্যাঁ বা না বেছে নিন। হ্যাঁ হলে শুধু এই ${ofBnR} ঋণ প্রদান, ঋণ আদায় ও সঞ্চয় লিখুন। অনাদায়ী ঋণের স্থিতি হলো ${ofBnR} শেষ দিনে মোট যত টাকা এখনো আদায় হয়নি। কোনো ঋণ অনাদায়ী না থাকলে ০ লিখুন।`);
-  add('1.5', m ? 'Write how many village meetings or courtyard meetings were held, and describe any awareness activity in a few sentences.' : `Write how many village meetings or courtyard meetings were held${q ? '' : ' and how many people took part'}, and describe any innovative activity in a few sentences.`, m ? 'কয়টি গ্রাম সভা বা উঠান বৈঠক হয়েছে লিখুন। সচেতনতামূলক কোনো উদ্যোগ নেওয়া হলে কয়েক বাক্যে বর্ণনা দিন।' : `কয়টি গ্রাম সভা বা উঠান বৈঠক হয়েছে${q ? '' : ' এবং কতজন অংশ নিয়েছেন,'} লিখুন। কোনো উদ্ভাবনী কার্যক্রম হয়ে থাকলে কয়েক বাক্যে বর্ণনা দিন।`);
+  add('1.5', m ? 'Write how many village meetings or courtyard meetings were held and how many people took part. Describe any awareness activity in a few sentences, with the number of people who took part, if known.' : `Write how many village meetings or courtyard meetings were held and how many people took part, and describe any innovative activity in a few sentences.`, m ? 'কয়টি গ্রাম সভা বা উঠান বৈঠক হয়েছে এবং কতজন অংশ নিয়েছেন, লিখুন। সচেতনতামূলক কোনো উদ্যোগ নেওয়া হলে কয়েক বাক্যে বর্ণনা দিন, এবং জানা থাকলে অংশগ্রহণকারীর সংখ্যা লিখুন।' : `কয়টি গ্রাম সভা বা উঠান বৈঠক হয়েছে এবং কতজন অংশ নিয়েছেন, লিখুন। কোনো উদ্ভাবনী কার্যক্রম হয়ে থাকলে কয়েক বাক্যে বর্ণনা দিন।`);
   if (!m) {
     add('1.6', 'Describe briefly the agricultural advice given, if any.', 'কৃষি বিষয়ক কোনো পরামর্শ দেওয়া হয়ে থাকলে সংক্ষেপে লিখুন।');
     add('1.7', 'For each trade, write how many women and men are engaged in income-generating work.', 'প্রতিটি ট্রেডে কতজন নারী ও পুরুষ আয়বর্ধনমূলক কাজে নিয়োজিত, তা লিখুন।');
@@ -597,6 +597,8 @@ function figures(x, p) {
   f.ben_unknown = f.ben_all === null ? null : f.ben_all - (f.ben_women || 0) - (f.ben_men || 0);
   f.groups = sumOf([lastOf(used.map(r => get('organizations', r)))]);
   f.meetings = sumOf(used.map(r => get('meetings', r) === 'না' ? '0' : get('meetings_count', r)));
+  // Left empty when a report gives the number of meetings but not of people, so that the total is never too small.
+  f.attended = used.some(r => +plain(get('meetings_count', r)) && !plain(get('meetings_participants', r))) ? null : sumOf(used.map(r => get('meetings', r) === 'না' ? '0' : get('meetings_participants', r)));
   const earn = used.filter(r => rows('income', r).length).pop();
   ['women', 'men', 'all'].forEach((w, i) => { f['earn_' + w] = earn ? sumOf(rows('income', earn).map(r => r[i + 1])) : null; });
   // Words, with the months in front when they come from more than one report.
@@ -615,7 +617,7 @@ const COLUMNS = [
   ['seminar', 'সেমিনার (টি)', count, 'sum'], ['seminar_all', 'সেমিনারে উপস্থিতি (জন)', count, 'sum'], ['workshop', 'কর্মশালা (টি)', count, 'sum'], ['workshop_all', 'কর্মশালায় উপস্থিতি (জন)', count, 'sum'],
   ['lentTo', 'ঋণগ্রহীতা (জন)', count, 'sum'], ['lent', 'ঋণ প্রদান (লক্ষ টাকায়)', amount, 'sum'], ['repaidBy', 'ঋণ পরিশোধকারী (জন)', count, 'sum'], ['repaid', 'ঋণ আদায় (লক্ষ টাকায়)', amount, 'sum'], ['savedBy', 'সঞ্চয়কারী (জন)', count, 'sum'], ['saved', 'সঞ্চয় জমা (লক্ষ টাকায়)', amount, 'sum'], ['owed', 'অনাদায়ী ঋণের স্থিতি (লক্ষ টাকায়)', amount, 'sum'],
   ['ben_women', 'সুফলভোগী: নারী', count, 'sum'], ['ben_men', 'সুফলভোগী: পুরুষ', count, 'sum'], ['ben_unknown', 'সুফলভোগী: আলাদা তথ্য নেই', count, 'sum'], ['ben_all', 'সুফলভোগী: মোট', count, 'sum'],
-  ['groups', 'গ্রাম সংগঠন/সমবায় সমিতি (টি)', count, 'sum'], ['meetings', 'গ্রাম সভা/উঠান বৈঠক (টি)', count, 'sum'], ['earn_women', 'আয়বর্ধনমূলক কাজে নিয়োজিত: নারী', count, 'sum'], ['earn_men', 'আয়বর্ধনমূলক কাজে নিয়োজিত: পুরুষ', count, 'sum'], ['earn_all', 'আয়বর্ধনমূলক কাজে নিয়োজিত: মোট', count, 'sum'],
+  ['groups', 'গ্রাম সংগঠন/সমবায় সমিতি (টি)', count, 'sum'], ['meetings', 'গ্রাম সভা/উঠান বৈঠক (টি)', count, 'sum'], ['attended', 'গ্রাম সভা/উঠান বৈঠকে অংশগ্রহণকারী (জন)', count, 'sum'], ['earn_women', 'আয়বর্ধনমূলক কাজে নিয়োজিত: নারী', count, 'sum'], ['earn_men', 'আয়বর্ধনমূলক কাজে নিয়োজিত: পুরুষ', count, 'sum'], ['earn_all', 'আয়বর্ধনমূলক কাজে নিয়োজিত: মোট', count, 'sum'],
 ];
 const ask = text => `<mark>[${text}]</mark>`;
 const quoted = x => `“${esc(x.name)}”`;
@@ -648,7 +650,7 @@ function achievements(f) {
   });
   const loans = [[f.lent, 'ঋণ প্রদান'], [f.repaid, 'ঋণ আদায়'], [f.saved, 'সঞ্চয় জমা']].filter(l => l[0]).map(l => `${amount(l[0])} লক্ষ টাকা ${l[1]}`);
   if (loans.length) out.push(`সঞ্চয় ও ঋণ কার্যক্রমের আওতায় ${loans.join(', ')} হয়েছে।${f.owed ? ` অনাদায়ী ঋণের স্থিতি ${amount(f.owed)} লক্ষ টাকা।` : ''}`);
-  if (f.meetings) out.push(`${count(f.meetings)}টি গ্রাম সভা/উঠান বৈঠক আয়োজন করা হয়েছে।`);
+  if (f.meetings) out.push(`${count(f.meetings)}টি গ্রাম সভা/উঠান বৈঠক আয়োজন করা হয়েছে${f.attended ? `, এতে মোট ${count(f.attended)} জন অংশগ্রহণ করেছেন` : ''}।`);
   if (f.earn_all) out.push(`${count(f.earn_all)} জন সুফলভোগী আয়বর্ধনমূলক কর্মকাণ্ডে নিয়োজিত আছেন।`);
   return [...out, ...f.advice.map(lines), ...f.news.map(lines)];
 }
@@ -1599,7 +1601,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229110648';
+const BUILD = '20261229120133';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
