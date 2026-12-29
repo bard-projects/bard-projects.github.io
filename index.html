@@ -574,8 +574,9 @@ function figures(x, p) {
   const f = { x, used, missing, reported: used.length > 0 }, get = (id, r) => r.answers[id], rows = (id, r) => Array.isArray(get(id, r)) ? get(id, r) : [];
   const each = (id, make) => used.flatMap(r => rows(id, r).map(row => make(row, r)));
   const asked = id => used.some(r => get(id + '_any', r) || rows(id, r).length);
-  const now = julyOf(D.today.slice(0, 7)) === julyOf(p.first), sent = all.length ? all[all.length - 1].answers : {};
-  f.budget = sumOf([now ? x.revised || x.budget : sent.budget_revised || sent.budget]);
+  // The budget of the period's own year, or the one in the last report if none was entered for it.
+  const own = budgetIn(x, shortYear(julyOf(p.first))), sent = all.length ? all[all.length - 1].answers : {};
+  f.budget = sumOf([own[1] || own[0] || sent.budget_revised || sent.budget]);
   f.plan = sumOf(each('components', c => c[2])); f.spent = sumOf(each('components', c => c[4]));
   // A component left out of the newest report keeps the total its last report gave.
   const total = {}, done = {};
@@ -874,13 +875,19 @@ function minePage() {
 
 const inTeam = (project, person) => project.directors.some(d => d.toLowerCase() === person.email.toLowerCase());
 /* Only Project Division sees this page. Reports always show the amount entered here. */
+const budgetIn = (x, year) => x.budgets?.[year] || ['', ''];
+const yearAfter = y => shortYear(+y.slice(0, 4) + 1);
+/* Every year that has budgets, this year, and the next one. */
+const budgetYears = () => [...new Set([D.year, yearAfter(D.year), ...D.projects.flatMap(p => Object.keys(p.budgets))])].sort();
 function budgetsPage() {
+  const year = V.budgetYear ||= D.year;
   const live = D.projects.filter(p => p.active);
-  return `<h1>Approved budgets</h1><p class="mute">Enter the approved total for each project in lakh taka. It appears in every report by itself, and the project management teams cannot change it. Fill in the revised budget only when a project gets one. Reports already sent keep the amount they were sent with, so enter a new year's budgets after the June reports have come in.</p>
+  return `<h1>Approved budgets</h1><p class="mute">Enter the approved total for each project in lakh taka. Every financial year has its own budgets, and a report always shows the budget of its own year, so you can enter a new year at any time. The project management teams cannot change them. Fill in the revised budget only when a project gets one. Reports already sent keep the amount they were sent with.</p>
+  <div class="box"><label for="byear" class="half">Financial year<select id="byear">${budgetYears().map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select></label></div>
   <div class="box"><h3>Upload all budgets together</h3><p>Use an Excel or CSV file with the project names and the approved amounts. The easiest way is to download this list, change the amounts in Excel, and upload it again.</p>
   <div class="row"><button type="button" class="alt" data-act="budgetList">Download the list</button><label class="btn" for="budgetFile" style="position:relative">Upload a file<input id="budgetFile" type="file" accept=".xlsx,.csv,.txt" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>
   <div id="budgetNote" role="status"></div></div>
-  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label class="pic" for="b-${esc(p.id)}">${tile(p.name)}<span><b>${esc(p.name)}</b><small>${esc(p.id)}</small></span></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(p.budget)}" placeholder="Not entered"><small id="w-${esc(p.id)}"></small></div><div><input class="money" data-revised="${esc(p.id)}" aria-label="Revised budget, ${esc(p.name)}" inputmode="decimal" autocomplete="off" value="${esc(p.revised)}" placeholder="Revised"></div></div>`).join('')}</div>
+  <form id="budgetForm"><div class="list">${live.map(p => `<div class="item"><label class="pic" for="b-${esc(p.id)}">${tile(p.name)}<span><b>${esc(p.name)}</b><small>${esc(p.id)}</small></span></label><div><input class="money" id="b-${esc(p.id)}" name="${esc(p.id)}" inputmode="decimal" autocomplete="off" value="${esc(budgetIn(p, year)[0])}" placeholder="Not entered"><small id="w-${esc(p.id)}"></small></div><div><input class="money" data-revised="${esc(p.id)}" aria-label="Revised budget, ${esc(p.name)}" inputmode="decimal" autocomplete="off" value="${esc(budgetIn(p, year)[1])}" placeholder="Revised"></div></div>`).join('')}</div>
   <div class="bar"><span id="budgetTotal"></span><button>Save budgets</button></div></form>`;
 }
 const budgetBoxes = () => [...document.querySelectorAll('#budgetForm input[name]')];
@@ -989,7 +996,7 @@ function projectsPage() {
   return `<div class="top"><div><h1>Projects</h1><p class="mute" style="margin:0">${live.length} active, ${lakh(total(live.map(p => p.budget)) || 0)} approved in total.${bare ? ` <span class="red">${bare} still need${bare === 1 ? 's' : ''} project management team emails.</span>` : ''}</p></div>${e ? '' : '<button data-act="edit" data-v="new">Add a project</button>'}</div>
   ${e ? `<form class="box" id="projectForm"><label class="full" for="pname">Project name<input id="pname" name="name" required maxlength="200" value="${esc(e.name)}"></label>
   <label for="pfrom">First month to report<input id="pfrom" name="from" type="month" required pattern="\\d{4}-\\d{2}" placeholder="2027-01" value="${esc(e.from)}"></label>
-  <label for="pbudget">Approved budget (lakh taka)<input id="pbudget" name="budget" inputmode="decimal" value="${esc(e.budget)}"></label>
+  <label for="pbudget">Approved budget ${D.year} (lakh taka)<input id="pbudget" name="budget" inputmode="decimal" value="${esc(e.budget)}"></label>
   <label for="pactive">Status<select id="pactive" name="active"><option value="1">Active</option><option value="0" ${e.active ? '' : 'selected'}>Closed, no more reports</option></select></label>
   <div class="full"><b>Project management team for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
   ${facultyBox()}
@@ -1304,9 +1311,9 @@ const acts = {
   personRemove: b => { const box = b.closest('.picker'), list = box.firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = 'comps' in box.dataset ? componentRow('') : personRow(''); picked(box); list.querySelector('select,input').focus(); },
   budgetList: () => {
     const cell = v => '"' + String(v).replace(/"/g, '""') + '"';
-    const rows = [['ID', 'Project', 'Approved budget (lakh taka)'], ...D.projects.filter(p => p.active).map(p => [p.id, p.name, p.budget])];
+    const rows = [['ID', 'Project', `Approved budget ${V.budgetYear} (lakh taka)`], ...D.projects.filter(p => p.active).map(p => [p.id, p.name, budgetIn(p, V.budgetYear)[0]])];
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
-    a.download = 'Approved budgets.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+    a.download = `Approved budgets ${V.budgetYear}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
   },
   info: async b => {
     if (!canLeave()) return;
@@ -1402,6 +1409,10 @@ main.addEventListener('input', e => {
 main.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('.cal select')) { calendar(t.closest('.month'), +t.value); return; }
+  if (t.id === 'byear') {
+    if (budgetBoxes().some(b => plain(b.value) !== plain(b.defaultValue)) || revisedBoxes().length) { t.value = V.budgetYear; return toast('Save the budgets of this year first.'); }
+    V.budgetYear = t.value; draw(); return $('byear').focus();
+  }
   if (t.id === 'pickProject' && t.value) return acts.edit({ dataset: { v: t.value } });
   if (t.id === 'ufaculty') { $('uemail').value = t.value; $('uname').value = t.selectedOptions[0].dataset.name || ''; return; }
   if (t.form?.id === 'ministryForm') { if (t.name === 'type') { V.m.type = t.value; V.m.period = ''; } else if (t.name === 'col') V.m.cols = [...t.form.querySelectorAll('[name=col]:checked')].map(c => c.value); else V.m[t.name] = t.type === 'checkbox' ? t.checked : t.name === 'start' ? +t.value : t.value; V.m.data = null; const key = t.id; draw(); $(key)?.focus(); return; }
@@ -1434,14 +1445,14 @@ main.addEventListener('submit', e => {
       await reload(); V.story = V.read = null; draw(); scrollTo(0, 0); return toast(r.status === 'Shown' ? 'Shown in the highlights.' : 'Saved. Project Division will choose whether to show it.');
     }
     if (e.target.id === 'ministryForm') return makeReport();
-    if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: [o.newEmails, ...f.getAll('faculty')].join('\n') });
+    if (e.target.id === 'projectForm') await api('saveProject', { id: V.edit === 'new' ? '' : V.edit, name: o.name, from: o.from, year: D.year, budget: o.budget, active: o.active === '1', directors: f.getAll('directors'), newEmails: [o.newEmails, ...f.getAll('faculty')].join('\n') });
     if (e.target.id === 'personForm') await api('savePerson', { email: o.email, name: o.name, role: o.role, access: o.access === '1', isNew: V.edit === 'new', projects: f.getAll('projects').filter(Boolean) });
     if (e.target.id === 'setupForm') await api('saveSettings', { values: o });
     if (e.target.id === 'budgetForm') {
       const budgets = Object.fromEntries(budgetBoxes().filter(b => plain(b.value) !== plain(b.defaultValue)).map(b => [b.name, b.value]));
       const revised = Object.fromEntries(revisedBoxes().map(b => [b.dataset.revised, b.value]));
       if (!Object.keys(budgets).length && !Object.keys(revised).length) return toast('There is nothing new to save.');
-      const { changed } = await api('saveBudgets', { budgets, revised }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'}. Reports now show ${changed === 1 ? 'it' : 'them'}.`);
+      const { changed } = await api('saveBudgets', { year: V.budgetYear, budgets, revised }); await reload(); draw(); return toast(`Saved ${changed} budget${changed === 1 ? '' : 's'} for ${V.budgetYear}.`);
     }
     if (e.target.id === 'infoForm') {
       const [from, to] = [...document.querySelectorAll('.month')].map(m => m.dataset.v);
@@ -1501,7 +1512,7 @@ const BN = {
   'Submitted': 'জমা হয়েছে', 'Accepted': 'গৃহীত', 'Returned': 'ফেরত দেওয়া হয়েছে', 'Draft': 'খসড়া', 'Due': 'পাঠাতে হবে', 'Overdue': 'সময় পেরিয়েছে', 'Not due yet': 'এখনো সময় হয়নি', 'Waiting': 'অপেক্ষমাণ', 'Shown': 'দেখানো হচ্ছে', 'Not shown': 'দেখানো হচ্ছে না',
   'Choose one or more people.': 'এক বা একাধিক ব্যক্তি বেছে নিন।', 'Used in the quarterly and six-monthly reports.': 'কোয়ার্টারভিত্তিক ও ষাণ্মাসিক প্রতিবেদনে ব্যবহৃত হয়।', 'Write one component in each row. Every report starts with these rows, and its drop-down list shows these names. You can change or add components at any time, here or in a report.': 'প্রতি সারিতে একটি কম্পোনেন্ট লিখুন। প্রতিটি প্রতিবেদন এই সারিগুলো নিয়েই শুরু হবে, এবং প্রতিবেদনের ড্রপ-ডাউন তালিকায় এই নামগুলো থাকবে। এখানে বা প্রতিবেদনে যেকোনো সময় কম্পোনেন্ট বদলানো বা যোগ করা যায়।', 'Another component (type it)…': 'অন্য কম্পোনেন্ট (লিখুন)…', 'Type the component': 'কম্পোনেন্টের নাম লিখুন', 'Component': 'কম্পোনেন্ট', 'Add another faculty member': 'আরও একজন অনুষদ সদস্য যোগ করুন', 'Project director': 'প্রকল্প পরিচালক', 'Choose a name…': 'নাম বেছে নিন…', 'Someone not in this list…': 'তালিকায় নেই এমন কেউ…', 'Name, designation, office': 'নাম, পদবি, কার্যালয়', 'Back to the report': 'প্রতিবেদনে ফিরে যান',
   'Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.': 'প্রকল্পের তথ্য। একবার লিখলে সব প্রতিবেদনে ব্যবহৃত হবে। যেকোনো সময় এখানে বদলানো যায়। আগে পাঠানো প্রতিবেদন অপরিবর্তিত থাকবে।', 'Save project information': 'প্রকল্পের তথ্য সংরক্ষণ করুন', 'No budget entered': 'বাজেট দেওয়া হয়নি', 'Enter the project information once, and you will not need to type it in every report.': 'প্রকল্পের তথ্য একবার দিন, তাহলে প্রতিটি প্রতিবেদনে আর লিখতে হবে না।', 'Complete project information': 'প্রকল্পের তথ্য সম্পূর্ণ করুন', 'Add project information': 'প্রকল্পের তথ্য যোগ করুন', 'View or change project information': 'প্রকল্পের তথ্য দেখুন বা বদলান', 'To send': 'পাঠাতে হবে', 'Sent': 'পাঠানো হয়েছে', 'Nothing is waiting.': 'কিছু বাকি নেই।', 'Reports you submit will appear here.': 'আপনার জমা দেওয়া প্রতিবেদন এখানে দেখা যাবে।', 'Continue': 'চালিয়ে যান', 'Start': 'শুরু করুন',
-  "Enter the approved total for each project in lakh taka. It appears in every report by itself, and the project management teams cannot change it. Fill in the revised budget only when a project gets one. Reports already sent keep the amount they were sent with, so enter a new year's budgets after the June reports have come in.": 'প্রতিটি প্রকল্পের মোট অনুমোদিত বাজেট লক্ষ টাকায় লিখুন। এটি প্রতিটি প্রতিবেদনে নিজে থেকেই বসবে এবং প্রকল্প ব্যবস্থাপনা টিম তা বদলাতে পারবে না। সংশোধিত বাজেট পাওয়া গেলে তবেই সেই ঘর পূরণ করুন। আগে পাঠানো প্রতিবেদনে আগের অঙ্কই থাকবে, তাই জুনের প্রতিবেদন পাওয়ার পর নতুন অর্থবছরের বাজেট লিখুন।',
+  'Enter the approved total for each project in lakh taka. Every financial year has its own budgets, and a report always shows the budget of its own year, so you can enter a new year at any time. The project management teams cannot change them. Fill in the revised budget only when a project gets one. Reports already sent keep the amount they were sent with.': 'প্রতিটি প্রকল্পের মোট অনুমোদিত বাজেট লক্ষ টাকায় লিখুন। প্রতিটি অর্থবছরের বাজেট আলাদা থাকে, এবং প্রতিবেদনে সব সময় সেই প্রতিবেদনের অর্থবছরের বাজেট দেখা যায়। তাই নতুন অর্থবছরের বাজেট যেকোনো সময় লেখা যাবে। প্রকল্প ব্যবস্থাপনা টিম তা বদলাতে পারবে না। সংশোধিত বাজেট পাওয়া গেলে তবেই সেই ঘর পূরণ করুন। আগে পাঠানো প্রতিবেদনে আগের অঙ্কই থাকবে।', 'Financial year': 'অর্থবছর', 'Save the budgets of this year first.': 'আগে এই অর্থবছরের বাজেট সংরক্ষণ করুন।', 'Choose the financial year of the budgets.': 'বাজেটের অর্থবছর বেছে নিন।',
   'Upload all budgets together': 'সব বাজেট একসঙ্গে আপলোড করুন', 'Use an Excel or CSV file with the project names and the approved amounts. The easiest way is to download this list, change the amounts in Excel, and upload it again.': 'প্রকল্পের নাম ও অনুমোদিত অঙ্কসহ এক্সেল বা CSV ফাইল ব্যবহার করুন। সবচেয়ে সহজ উপায় হলো এই তালিকা ডাউনলোড করে এক্সেলে অঙ্ক বদলে আবার আপলোড করা।', 'Download the list': 'তালিকা ডাউনলোড করুন', 'Upload a file': 'ফাইল আপলোড করুন', 'Not entered': 'দেওয়া হয়নি', 'Revised': 'সংশোধিত', 'Save budgets': 'বাজেট সংরক্ষণ করুন',
   'The amount for these projects is not clear in the file, so they were left as they are:': 'ফাইলে এই প্রকল্পগুলোর অঙ্ক স্পষ্ট নয়, তাই আগের মতোই রাখা হয়েছে:', 'These names in the file do not match any project:': 'ফাইলের এই নামগুলো কোনো প্রকল্পের সঙ্গে মেলেনি:', 'These projects are not in the file, so they were left as they are:': 'এই প্রকল্পগুলো ফাইলে নেই, তাই আগের মতোই রাখা হয়েছে:', 'No budgets were found in this file.': 'এই ফাইলে কোনো বাজেট পাওয়া যায়নি।',
   'Add a project': 'প্রকল্প যোগ করুন', 'Project name': 'প্রকল্পের নাম', 'First month to report': 'প্রথম প্রতিবেদনের মাস', 'Approved budget (lakh taka)': 'অনুমোদিত বাজেট (লক্ষ টাকা)', 'Status': 'অবস্থা', 'Active': 'চলমান', 'Closed, no more reports': 'সমাপ্ত, আর প্রতিবেদন লাগবে না', 'Closed': 'সমাপ্ত', 'Add project management team emails': 'প্রকল্প ব্যবস্থাপনা টিমের ইমেইল যোগ করুন', 'Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name <email>.': 'যত প্রয়োজন যোগ করুন, মাঝে কমা বা নতুন লাইন দিন। সংরক্ষণ করলেই প্রত্যেকে সাইন ইন করতে পারবেন। নামসহ দিতে চাইলে লিখুন: নাম <ইমেইল>।', 'Project management team for this project': 'এই প্রকল্পের ব্যবস্থাপনা টিম', 'Everyone ticked can fill in and submit its reports. The same person can be on several projects.': 'টিক দেওয়া সবাই এর প্রতিবেদন পূরণ ও জমা দিতে পারবেন। একই ব্যক্তি একাধিক প্রকল্পে থাকতে পারেন।', 'Save project': 'প্রকল্প সংরক্ষণ করুন', 'Project information': 'প্রকল্পের তথ্য', 'Project information (not complete)': 'প্রকল্পের তথ্য (অসম্পূর্ণ)', 'No projects yet.': 'এখনো কোনো প্রকল্প নেই।',
@@ -1536,11 +1547,11 @@ const DAY = '\\d{1,2} [A-Z][a-z]+ \\d{4}', SAY = [
   [/^(\d+) files?$/, a => bnNum(a) + 'টি ফাইল'], [/^of (\d+)$/, a => `/ ${bnNum(a)}`], [/^Email a reminder for (\d+) missing reports?$/, a => `বাকি ${bnNum(a)}টি প্রতিবেদনের জন্য ইমেইলে মনে করিয়ে দিন`],
   [/^(\d+) reminders? sent\.(?: (\d+) could not be sent\.)?$/, (a, b) => `${bnNum(a)}টি ইমেইল পাঠানো হয়েছে।${b ? ` ${bnNum(b)}টি পাঠানো যায়নি।` : ''}`],
   [/^You are signed in as (.+)\. Ask Project Division to assign your project to this email\.$/, a => `আপনি ${a} দিয়ে সাইন ইন করেছেন। প্রকল্প বিভাগকে এই ইমেইলে আপনার প্রকল্প যুক্ত করতে বলুন।`],
-  [/^Approved budget ([\d.,]+) lakh taka$/, a => `অনুমোদিত বাজেট ${bnNum(a)} লক্ষ টাকা`], [/^([\d.,]+) lakh taka$/, a => bnNum(a) + ' লক্ষ টাকা'], [/^Total ([\d.,]+) lakh taka(?:, (\d+) not saved yet)?$/, (a, b) => `মোট ${bnNum(a)} লক্ষ টাকা${b ? `, ${bnNum(b)}টি এখনো সংরক্ষিত হয়নি` : ''}`],
+  [/^Approved budget (\d{4}-\d\d) \(lakh taka\)$/, a => `অনুমোদিত বাজেট ${bnNum(a)} (লক্ষ টাকা)`], [/^(\d{4}-\d\d)$/, a => bnNum(a)], [/^Approved budget ([\d.,]+) lakh taka$/, a => `অনুমোদিত বাজেট ${bnNum(a)} লক্ষ টাকা`], [/^([\d.,]+) lakh taka$/, a => bnNum(a) + ' লক্ষ টাকা'], [/^Total ([\d.,]+) lakh taka(?:, (\d+) not saved yet)?$/, (a, b) => `মোট ${bnNum(a)} লক্ষ টাকা${b ? `, ${bnNum(b)}টি এখনো সংরক্ষিত হয়নি` : ''}`],
   [/^Was (.+)$/, a => 'আগে ছিল ' + (a === 'blank' ? 'খালি' : bnNum(a))], [/^(\d+) active, ([\d.,]+) lakh taka approved in total\.$/, (a, b) => `${bnNum(a)}টি চলমান, মোট অনুমোদিত ${bnNum(b)} লক্ষ টাকা।`], [/^(\d+) still needs? project management team emails\.$/, a => `${bnNum(a)}টি প্রকল্পে এখনো টিমের ইমেইল দেওয়া হয়নি।`],
   [/^Reports from (\d{4})-(\d\d)$/, (y, m) => `প্রতিবেদন শুরু ${Object.values(MON)[m - 1]} ${bnNum(y)}`], [/^Revised budget, ([^]+)$/, a => 'সংশোধিত বাজেট, ' + a],
   [/^Found the budgets of (\d+) projects?\. (.+)$/, (a, b) => { const m = b.match(/^(\d+) differ/); return `${bnNum(a)}টি প্রকল্পের বাজেট পাওয়া গেছে। ${m ? `${bnNum(m[1])}টি সংরক্ষিত বাজেট থেকে আলাদা। নিচের তালিকা দেখে “বাজেট সংরক্ষণ করুন” চাপুন।` : 'সবগুলো সংরক্ষিত বাজেটের সঙ্গে মিলেছে।'}`; }],
-  [/^Saved (\d+) budgets?\. Reports now show (?:it|them)\.$/, a => `${bnNum(a)}টি বাজেট সংরক্ষিত হয়েছে। প্রতিবেদনে এখন এগুলোই দেখা যাবে।`],
+  [/^Saved (\d+) budgets? for (\S+)\.$/, (a, b) => `${bnNum(b)} অর্থবছরের ${bnNum(a)}টি বাজেট সংরক্ষিত হয়েছে।`],
   [/^From your (monthly and quarterly|monthly|quarterly) reports$/, a => `আপনার ${WORD[a]} প্রতিবেদন থেকে`], [/^Last report \((.+)\):$/, a => `আগের প্রতিবেদন (${when(a)}):`], [/^\. Add ([\d.]+) given and subtract ([\d.]+) recovered:$/, (a, b) => `। প্রদত্ত ${bnNum(a)} যোগ ও আদায় ${bnNum(b)} বিয়োগ করলে:`],
   [/^(.*): ([\d.]+) here, ([\d.]+) in the (.+) reports$/, (a, b, c, d) => `${a}: এখানে ${bnNum(b)}, ${WORD[d]} প্রতিবেদনে ${bnNum(c)}`],
   [/^Figures from (.+?) are shown beside the questions\. Check them, and correct them if needed\.(?: No report was sent for (.+), so please add those figures yourself\.)?$/, (a, b) => `${when(a)} প্রতিবেদনের সংখ্যাগুলো প্রশ্নের পাশে দেখানো হয়েছে। মিলিয়ে দেখুন, প্রয়োজনে সংশোধন করুন।${b ? ` ${when(b)} মাসের কোনো প্রতিবেদন নেই, তাই সেই সংখ্যাগুলো নিজে যোগ করুন।` : ''}`],
@@ -1588,7 +1599,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229105915';
+const BUILD = '20261229110648';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
