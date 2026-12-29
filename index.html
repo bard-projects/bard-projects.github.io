@@ -112,6 +112,7 @@ button.g-bar{position:absolute;top:11px;height:34px;min-height:0;padding:0;borde
 .g-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:14px;color:var(--mute)}.g-key i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--k);margin-right:6px;vertical-align:-2px}.g-key .line{height:4px;vertical-align:3px;background:var(--mute)}.g-key .now{width:3px;background:#e2452f}
 @media(max-width:700px){.g-in{--name:128px;--w:32px}button.g-name{font-size:14px;padding:8px}.g-name small{font-size:12px}.g-top label{margin-left:0}}
 @media(prefers-reduced-motion:reduce){button.g-bar,.g-bar>b,.g-meter i{transition:none}}
+.money-row{grid-template-columns:minmax(0,1.7fr) minmax(0,2fr) auto}.money-row .g-meter{margin:8px 0 6px}.money-row small{display:block}@media(max-width:700px){.money-row{grid-template-columns:minmax(0,1fr)}}
 /* How to use the portal */
 #guide{scroll-margin-top:16px}#guide .big2{margin-bottom:18px}.mid{font-size:21px;margin:26px 0 12px}.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 28px}.steps li{counter-increment:s;padding-left:54px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:#ffc02e;color:#13261d;font-weight:800;font-size:19px;display:grid;place-items:center}[lang=bn]>.steps li::before{content:counter(s,bengali)}.steps p{margin:4px 0 0}
 .fold{background:var(--soft);color:var(--ink);border-radius:14px;margin-bottom:12px;border-left:8px solid var(--c,var(--fill))}.fold summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 18px}.fold>div{padding:4px 18px 14px}
@@ -316,6 +317,7 @@ function homePage() {
   return `<div class="banner"><div><p class="mute">Welcome</p><h1 class="${(D.me.name || D.me.email).length > 24 ? 'long' : ''}" translate="no">${esc(D.me.name || D.me.email)}</h1>${lines.map(l => `<p>${esc(l)}</p>`).join('')}
     <div class="row" style="margin-top:18px">${all ? '<a class="btn" href="#board">See all reports</a>' : ''}${mine.length ? `<a class="btn ${all ? 'alt' : ''}" href="#mine">Go to my projects</a>` : ''}</div></div>${scene('boat')}</div>
   <div class="figures">${figures.map(([n, t], i) => `<div style="--c:${HUES[i]}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
+  ${all ? '<section id="money" translate="no"></section>' : ''}
   ${waiting ? `<div class="hint"><p>${waiting === 1 ? '1 story is' : waiting + ' stories are'} waiting for you to choose.</p><a class="btn" href="#highlights">Choose what to show</a></div>` : ''}
   <div class="top"><h2 class="big2">Highlights</h2><div class="row">${stories.length > 1 ? '<button class="alt arrow" data-act="slide" data-v="-1" aria-label="Previous">‹</button><button class="alt arrow" data-act="slide" data-v="1" aria-label="Next">›</button>' : ''}<button data-act="story">Send a story</button></div></div>
   ${stories.length ? `<div class="reel" id="reel" tabindex="0" role="region" aria-label="Highlights">${stories.slice(0, 12).map(card).join('')}</div><p><a href="#highlights">See all highlights</a></p>` : `<div class="paper"><h3>No highlights yet</h3><p>Send a success story, a case study or an important update from your project. It appears here after Project Division chooses it.</p></div>`}
@@ -433,6 +435,7 @@ function draw() {
   main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.plan ? planPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, highlights: highlightsPage, board, plans: plansPage, ministry: ministryPage, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
   budgetChanged(); loadPhotos();
   if ($('msheet')) paper();
+  if ($('money')) drawMoney();
   if ($('gantt')) { openPlan(V.info?.id || V.plan); drawPlan(); }
 }
 
@@ -730,6 +733,60 @@ function plansPage() {
     ${n || x.mine || D.me.admin ? `<button class="alt" data-act="plan" data-id="${esc(x.id)}">${by('Open', 'খুলুন')}</button>` : '<span></span>'}</div>`).join('')}</div></div>`;
 }
 
+/* ---------- Financial progress, on the homepage of Project Division ---------- */
+/*
+ * Spending since July as a share of the year's budget, against the plan up to the same month. The plan of a month is
+ * the one written in the reports. A month without one counts as a twelfth of the budget.
+ */
+function moneyYear() {
+  // In July the year that has just ended is still shown, because no month of the new one is over.
+  const over = noM(mNo(D.today) - 1), y = julyOf(over), first = y + '-07', june = y + 1 + '-06', now = D.today.slice(0, 7);
+  return { over, first, last: now < june ? now : june, name: shortYear(y) };
+}
+function moneyOf(x, year, reports) {
+  const own = budgetIn(x, year.name), budget = +plain(own[1] || own[0]) || 0, mine = reports.filter(r => r.projectId === x.id);
+  if (!budget) return { x, budget, kind: 'none', why: 'budget' };
+  const months = r => mNo(r.last) - mNo(r.first) + 1, short = [...mine].sort((a, b) => months(a) - months(b)), lakhs = (r, id, at) => Array.isArray(r.answers[id]) ? sumOf(r.answers[id].map(c => c[at])) : null;
+  const planFor = m => {
+    for (const r of short) if (r.first <= m && m <= r.last) { const n = lakhs(r, 'components', 2); if (n !== null) return n / months(r); }
+    for (const r of short) if (mNo(m) > mNo(r.last) && mNo(m) <= mNo(r.last) + months(r)) { const n = lakhs(r, 'next_plan', 2); if (n !== null) return n / months(r); }
+    return null;
+  };
+  const spent = mine.length ? figures(x, year, mine).since : null, upto = spent === null ? year.over : mine.map(r => r.last).sort().pop();
+  let plan = 0, written = 0, count = 0;
+  for (let m = year.first; m <= upto; m = nextMonth(m)) { const n = planFor(m); count++; if (n !== null) written++; plan += n ?? budget / 12; }
+  const out = { x, budget, spent, upto, plan, planShare: plan / budget * 100, written, count };
+  if (spent === null) return { ...out, kind: 'none', why: 'report' };
+  const share = spent / budget * 100, gap = share - out.planShare;
+  return { ...out, share, gap, kind: share > 100 ? 'over' : gap < -10 ? 'behind' : gap > 10 ? 'ahead' : 'on', old: upto < year.over };
+}
+const MONEY = { over: ['late', 'Over the budget', 'বাজেটের বেশি'], behind: ['Returned', 'Behind the plan', 'পরিকল্পনার চেয়ে কম'], ahead: ['Submitted', 'Ahead of the plan', 'পরিকল্পনার চেয়ে বেশি'], on: ['Accepted', 'On plan', 'পরিকল্পনা অনুযায়ী'] };
+const lakhBy = v => by(lakh(v), bangla(lakh(v))), pct = v => digits(Math.round(v)) + '%';
+function moneyHtml() {
+  const year = moneyYear(), title = `<h2>${by('Financial progress ' + year.name, `আর্থিক অগ্রগতি, অর্থবছর ${bnNum(year.name)}`)}</h2>`;
+  if (V.money.error) return `${title}<p class="red">${esc(by(V.money.error, bangla(V.money.error)))}</p><button type="button" class="alt" data-act="moneyAgain">${by('Try again', 'আবার চেষ্টা করুন')}</button>`;
+  if (!V.money.reports) return `${title}<p class="mute">${by('Adding up the reports…', 'প্রতিবেদনের হিসাব করা হচ্ছে…')}</p>`;
+  const order = ['over', 'behind', 'ahead', 'on', 'none'], list = D.projects.filter(p => p.active).map(x => moneyOf(x, year, V.money.reports)).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind) || Math.abs(b.gap || 0) - Math.abs(a.gap || 0) || a.x.name.localeCompare(b.x.name));
+  const known = list.filter(m => m.kind !== 'none'), sum = k => known.reduce((n, m) => n + m[k], 0), spent = sum('spent'), budget = sum('budget'), plan = sum('plan');
+  const meter = (done, due, red) => `<div class="g-meter" aria-hidden="true"><i style="width:${Math.min(100, done)}%${red ? ';background:#ff8a75' : ''}"></i><b style="left:${Math.min(100, due)}%"></b></div>`;
+  return `${title}${known.length ? `<div class="g-sum"><span><b>${pct(spent / budget * 100)}</b> ${by('of the budget spent', 'বাজেট ব্যয় হয়েছে')}</span><span><b>${pct(plan / budget * 100)}</b> ${by('planned', 'ব্যয়ের পরিকল্পনা ছিল')}</span><span>${by(`${lakh(spent)} of ${lakh(budget)}`, `${bangla(lakh(budget))}র মধ্যে ${bangla(lakh(spent))}`)}</span></div>${meter(spent / budget * 100, plan / budget * 100)}` : ''}
+  <p class="mute">${by(`${known.length} of ${list.length} projects have sent spending figures for this year.`, `${bnNum(list.length)}টির মধ্যে ${bnNum(known.length)}টি প্রকল্প এ বছরের ব্যয়ের তথ্য পাঠিয়েছে।`)} ${by('The green bar is the spending and the red line is the plan up to the same month.', 'সবুজ অংশ ব্যয়, লাল দাগ একই মাস পর্যন্ত পরিকল্পনা।')}</p>
+  <div class="list">${list.map(m => `<div class="item money-row"><div class="pic">${tile(m.x.name)}<div><h3>${esc(m.x.name)}</h3><small>${m.budget ? `${by('Budget', 'বাজেট')}: ${lakhBy(m.budget)}` : by('No budget entered', 'বাজেট দেওয়া হয়নি')}</small></div></div>
+    <div>${m.kind === 'none' ? `<small>${m.why === 'budget' ? '' : by(`No spending reported yet. Planned up to ${mFull(m.upto)}: ${pct(m.planShare)}`, `এখনো ব্যয়ের তথ্য নেই। ${mFull(m.upto)} পর্যন্ত পরিকল্পনা: ${pct(m.planShare)}`)}</small>` : `<b>${pct(m.share)}</b> ${by('spent', 'ব্যয়')}, <b>${pct(m.planShare)}</b> ${by('planned', 'পরিকল্পনা')}${meter(m.share, m.planShare, m.kind === 'over')}
+      <small>${by(`${lakh(m.spent)} spent up to ${mFull(m.upto)}`, `${mFull(m.upto)} পর্যন্ত ব্যয় ${bangla(lakh(m.spent))}`)}${m.old ? ` · <span class="red">${by('later months not reported', 'পরের মাসের প্রতিবেদন নেই')}</span>` : ''}</small><small>${m.written === m.count ? by('Plan taken from the reports', 'পরিকল্পনা প্রতিবেদন থেকে নেওয়া') : m.written ? by(`Plan from the reports for ${m.written} of ${m.count} months, equal share for the rest`, `${bnNum(m.count)} মাসের মধ্যে ${bnNum(m.written)} মাসের পরিকল্পনা প্রতিবেদন থেকে, বাকিগুলোতে সমান ভাগ`) : by('No monthly plan, so equal spending each month is assumed', 'মাসভিত্তিক পরিকল্পনা নেই, তাই প্রতি মাসে সমান ব্যয় ধরা হয়েছে')}</small>`}</div>
+    <div>${m.kind === 'none' ? '' : `<span class="tag ${MONEY[m.kind][0]}">${by(MONEY[m.kind][1], MONEY[m.kind][2])}</span>`}</div></div>`).join('')}</div>
+  <p class="opt" style="font-size:15px;margin:14px 0 0">${by('Reports that are waiting for review are counted too. “Behind” or “ahead” means a difference of more than 10% of the budget.', 'যেসব প্রতিবেদন এখনো পর্যালোচনা হয়নি সেগুলোও ধরা হয়েছে। বাজেটের ১০%-এর বেশি পার্থক্য হলে “কম” বা “বেশি” দেখানো হয়।')}</p>`;
+}
+/* The figures come after the page itself, so the homepage opens as fast as before. They are asked for again after every reload. */
+async function drawMoney() {
+  if (V.money?.of !== D) {
+    const mine = V.money = { of: D }, y = moneyYear(); $('money').innerHTML = moneyHtml();
+    try { mine.reports = (await api('figures', { first: y.first, last: y.last, waiting: true })).reports; } catch (e) { mine.error = e.message; }
+    if (V.money !== mine || !D) return;
+  }
+  if ($('money')) $('money').innerHTML = moneyHtml();
+}
+
 /* ---------- Ministry reports ---------- */
 /*
  * Reports for the ministry, made from the reports the projects sent. figures() adds up one project,
@@ -771,8 +828,8 @@ function periodBn(p) {
 const sumOf = list => { const n = list.map(plain).filter(v => v !== '' && isFinite(v)); return n.length ? Math.round(n.reduce((a, v) => a + +v, 0) * 1e6) / 1e6 : null; };
 const lastOf = list => list.filter(v => v !== null && v !== undefined && v !== '').pop() ?? null;
 /* One project in one period. Months are covered by the longest report that fits, so a month is never counted twice. */
-function figures(x, p) {
-  const all = V.m.data.reports.filter(r => r.projectId === x.id).sort((a, b) => a.last < b.last ? -1 : a.last > b.last ? 1 : a.first < b.first ? 1 : -1);
+function figures(x, p, reports = V.m.data.reports) {
+  const all = reports.filter(r => r.projectId === x.id).sort((a, b) => a.last < b.last ? -1 : a.last > b.last ? 1 : a.first < b.first ? 1 : -1);
   const used = [], missing = [];
   for (let m = p.first; m <= p.last;) {
     const r = all.filter(r => r.first === m && r.last <= p.last).pop();
@@ -1541,6 +1598,7 @@ const acts = {
     changePlan('', () => { G.list.push(a); G.sel = a.id; G.view = 'all'; }); drawPlan(); $('g-name').focus(); $('g-name').select();
   },
   gComps: () => { const span = monthsOf(G.x.information.Duration), y = julyOf(D.today.slice(0, 7)); changePlan('', () => missingComponents().slice(0, 80 - G.list.length).forEach(name => G.list.push({ id: newId(), name: name.slice(0, 200), start: span[0] || y + '-07', end: span[1] || y + 1 + '-06', done: 0 }))); drawPlan(); },
+  moneyAgain: () => { V.money = null; return drawMoney(); },
   gUndo: () => stepPlan('undo', 'redo'), gRedo: () => stepPlan('redo', 'undo'),
   gMove: b => { const i = G.list.findIndex(a => a.id === G.sel); changePlan('', () => { const [a] = G.list.splice(i, 1); G.list.splice(i + +b.dataset.v, 0, a); }); drawPlan(); },
   gDrop: () => { changePlan('', () => { G.list = G.list.filter(a => a.id !== G.sel); G.sel = null; }); drawPlan(); toast('Removed. Press Undo to bring it back.'); },
@@ -1820,12 +1878,12 @@ function setLang() {
 const TITLE = document.title;
 new MutationObserver(list => { if (lang === 'bn') for (const m of list) if (m.type === 'childList') m.addedNodes.forEach(translate); else translate(m.target); })
   .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-$('lang').onclick = () => { lang = lang === 'bn' ? 'en' : 'bn'; kept.set('lang', lang); setLang(); if ($('gantt')) drawPlan(); else if ($('plans')) draw(); };
+$('lang').onclick = () => { lang = lang === 'bn' ? 'en' : 'bn'; kept.set('lang', lang); setLang(); if ($('gantt')) drawPlan(); else if ($('plans')) draw(); else if ($('money')) drawMoney(); };
 setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229120948';
+const BUILD = '20261229121320';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
