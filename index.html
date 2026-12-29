@@ -263,7 +263,7 @@ const panorama = () => `<svg class="scene" viewBox="0 0 1600 360" preserveAspect
   ${palm(40, 300, 1.2) + palm(1560, 300, 1.2) + [['village', 60, 116, 1.05], ['cow', 285, 138, .92], ['loom', 470, 142, .9], ['wind', 640, 82, 1.2], ['tractor', 890, 128, 1], ['book', 1090, 112, 1.08], ['shop', 1310, 126, 1]].map(([k, x, y, s]) => put(x, y, s, ART[k][1]())).join('') + put(760, 214, .78, ART.boat[1]())}</svg>`;
 /* Small round pictures for the parts of a report */
 const GLYPH = { doc: 'M14 11h12l7 7v18H14zM19 23h9M19 29h9', people: 'M16 20a4 4 0 1 0 .1 0M30 20a4 4 0 1 0 .1 0M9 35q0-8 7-8t7 8M23 35q0-8 7-8t7 8', chart: 'M11 35h25M15 35V25M23 35V14M31 35V20', cap: 'M9 19l14-7 14 7-14 7zM15 23v8q8 5 16 0v-8M37 19v9', coin: 'M23 11a12 12 0 1 0 .1 0M19 17h9M19 22h9M23 17q6 7-3 8l6 6', talk: 'M10 13h26v16H22l-6 6v-6h-6z', bulb: 'M18 28q-6-4-6-9a11 11 0 0 1 22 0q0 5-6 9v3H18zM19 36h8', plan: 'M11 14h24v21H11zM11 21h24M17 10v6M29 10v6M17 28l4 4 8-7', camera: 'M9 16h7l3-4h8l3 4h7v18H9zM23 19a6 6 0 1 0 .1 0', flag: 'M14 36V11M14 12h19l-5 6 5 6H14' };
-const PART = [[/^(directors|area|budget|organi)/, 'doc'], [/^benef/, 'people'], [/^comp/, 'chart'], [/^train/, 'cap'], [/^(loan|income)/, 'coin'], [/^(meet|aware|advice|challenge)/, 'talk'], [/^innov/, 'bulb'], [/^next/, 'plan'], [/^files/, 'camera']];
+const PART = [[/^(directors|area|duration|budget|organi)/, 'doc'], [/^benef/, 'people'], [/^comp/, 'chart'], [/^train/, 'cap'], [/^(loan|income)/, 'coin'], [/^(meet|aware|advice|challenge)/, 'talk'], [/^innov/, 'bulb'], [/^next/, 'plan'], [/^files/, 'camera']];
 const HUES = ['#ff6b4a', '#ffc02e', '#7ccf4a', '#4cc4ea', '#f27bae', '#b79af0'];
 const part = (id, i, text) => `<h2 class="sec"><svg viewBox="0 0 46 46" aria-hidden="true">${o(23, 23, 23, HUES[i % 6]) + ln(GLYPH[(PART.find(p => p[0].test(id)) || [0, 'flag'])[1]], '#10291f', 2.4)}</svg><span>${text}</span></h2>`;
 
@@ -367,7 +367,7 @@ function reportGuide(type) {
   const m = type === 'Monthly', q = type === 'Quarterly', n = dueDays(type), en = [], bn = [];
   const of = m ? 'month' : q ? 'quarter' : 'half-year', ofBn = m ? 'মাস' : q ? 'কোয়ার্টার' : 'ষাণ্মাসিক', ofBnR = m ? 'মাসের' : q ? 'কোয়ার্টারের' : 'ষাণ্মাসিকের';
   const add = (no, e, b) => { en.push([no, e]); bn.push([bnNum(no), b]); };
-  add('1.1', 'Directors, area and approved budget are filled in for you. Check them. Write the number of beneficiaries and of village organisations or cooperative societies. If you do not know women and men separately, write only the total.', 'পরিচালকের নাম, এলাকা ও অনুমোদিত বাজেট নিজে থেকেই বসে, শুধু মিলিয়ে দেখুন। সুফলভোগীর সংখ্যা এবং গ্রাম সংগঠন/সমবায় সমিতির সংখ্যা লিখুন। নারী ও পুরুষের আলাদা সংখ্যা জানা না থাকলে শুধু মোট সংখ্যা লিখুন।');
+  add('1.1', 'Directors, area, duration and approved budget are filled in for you. Check them. The budget is for this financial year only, not for the whole duration. Write the number of beneficiaries and of village organisations or cooperative societies. If you do not know women and men separately, write only the total.', 'পরিচালকের নাম, এলাকা, মেয়াদকাল ও অনুমোদিত বাজেট নিজে থেকেই বসে, শুধু মিলিয়ে দেখুন। বাজেট শুধু চলতি অর্থবছরের, পুরো মেয়াদকালের নয়। সুফলভোগীর সংখ্যা এবং গ্রাম সংগঠন/সমবায় সমিতির সংখ্যা লিখুন। নারী ও পুরুষের আলাদা সংখ্যা জানা না থাকলে শুধু মোট সংখ্যা লিখুন।');
   add('1.2', `Use one row for each component. Write what was planned for this ${of} and what was done, both as physical progress (for example 2 trainings, 50 people) and as money in lakh taka. Leave the total spent since July empty and the portal adds it up from earlier reports. If there is no earlier report this financial year, type it. Then write how much of this year’s work is complete, from 0 to 100 per cent. Use the remarks column to explain any delay.`, `প্রতিটি কম্পোনেন্টের জন্য একটি সারি। এই ${ofBnR} পরিকল্পনা কী ছিল এবং কতটুকু হয়েছে, তা বাস্তব/ভৌত (যেমন ২টি প্রশিক্ষণ, ৫০ জন) ও আর্থিক (লক্ষ টাকায়) দুইভাবেই লিখুন। জুলাই থেকে ক্রমপুঞ্জিত আর্থিক অগ্রগতি খালি রাখলে পোর্টাল আগের প্রতিবেদন থেকে যোগ করে নেবে। চলতি অর্থবছরে আগের কোনো প্রতিবেদন না থাকলে নিজে লিখুন। এরপর চলতি অর্থবছরের কাজের শতকরা কত ভাগ শেষ হয়েছে, তা ০ থেকে ১০০-এর মধ্যে লিখুন। বিলম্ব হলে কারণ মন্তব্যের ঘরে লিখুন।`);
   add('1.3', 'Choose yes or no. If yes, use one row for each training, seminar or workshop, and choose which of the three it was. Seminars and workshops are then not counted as training.', 'হ্যাঁ বা না বেছে নিন। হ্যাঁ হলে প্রতিটি প্রশিক্ষণ, সেমিনার বা কর্মশালার জন্য আলাদা সারি দিন এবং ধরন বেছে নিন। তাহলে সেমিনার ও কর্মশালার সংখ্যা প্রশিক্ষণের সঙ্গে মিশবে না।');
   add('1.4', `Choose yes or no. If yes, write the loans given, loans recovered and savings of this ${of} only. The outstanding loan is the full amount still unpaid on the last day of the ${of}. Write 0 if nothing is unpaid.`, `হ্যাঁ বা না বেছে নিন। হ্যাঁ হলে শুধু এই ${ofBnR} ঋণ প্রদান, ঋণ আদায় ও সঞ্চয় লিখুন। অনাদায়ী ঋণের স্থিতি হলো ${ofBnR} শেষ দিনে মোট যত টাকা এখনো আদায় হয়নি। কোনো ঋণ অনাদায়ী না থাকলে ০ লিখুন।`);
@@ -497,11 +497,12 @@ function monthsOf(text) {
   return found.length === 2 && found[0] && found[1] ? found : ['', ''];
 }
 const monthLabel = v => v ? both(`${Object.keys(MON)[v.slice(5) - 1]} ${v.slice(0, 4)}`, wordsOf(v)) : both('Choose month and year', 'মাস ও বছর বেছে নিন');
-function durationBox(id, label, help, value) {
-  const [a, b] = monthsOf(value), one = (v, en, bn) => `<div class="month" data-v="${v}"><span>${both(en, bn)}</span><button type="button" class="alt" data-act="monthOpen" aria-expanded="false">${monthLabel(v)}</button><div class="cal" hidden></div></div>`;
-  return `<div class="full" id="duration"><b>${label}<span class="only-en" lang="en"> (Duration of the Action Research)</span></b><div class="months2">${one(a, 'Start', 'শুরু')}${one(b, 'End', 'শেষ')}</div>
-  <input type="hidden" id="${id}" name="Duration" value="${esc(value)}">${value && !a ? `<p style="margin:0" translate="no">${esc(value)}</p>` : ''}<span class="opt" style="font-size:14px">${help}</span></div>`;
+function monthBoxes(attrs, value, months) {
+  const [a, b] = months || monthsOf(value), one = (v, en, bn) => `<div class="month" data-v="${v}"><span>${both(en, bn)}</span><button type="button" class="alt" data-act="monthOpen" aria-expanded="false">${monthLabel(v)}</button><div class="cal" hidden></div></div>`;
+  return `<div class="duration"><div class="months2">${one(a, 'Start', 'শুরু')}${one(b, 'End', 'শেষ')}</div>
+  <input type="hidden" name="Duration" ${attrs} value="${esc(value)}">${value && !a ? `<p style="margin:0" translate="no">${esc(value)}</p>` : ''}</div>`;
 }
+const DURATION_EN = '<span class="only-en" lang="en"> (Duration of the Action Research)</span>';
 function calendar(box, year) {
   const now = box.dataset.v, first = 1990, last = +D.today.slice(0, 4) + 20; year = Math.min(last, Math.max(first, year));
   box.querySelector('.cal').innerHTML = `<div class="year"><button type="button" class="alt" data-act="monthYear" data-v="${year - 1}" aria-label="Previous year">‹</button><select aria-label="Year">${Array.from({ length: last - first + 1 }, (_, i) => first + i).map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>${lang === 'bn' ? bnNum(y) : y}</option>`).join('')}</select><button type="button" class="alt" data-act="monthYear" data-v="${year + 1}" aria-label="Next year">›</button></div>
@@ -513,7 +514,7 @@ function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><div class="banner"><div><h1 class="${x.name.length > 40 ? 'long' : ''}">${esc(x.name)}</h1>
   <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p></div>${scene(theme(x.name))}</div>
-  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Duration' ? durationBox('i' + i, label, help, x.information[key] || '') : key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Duration' ? `<div class="full"><b>${label}${DURATION_EN}</b>${monthBoxes(`id="i${i}"`, x.information[key] || '')}<span class="opt" style="font-size:14px">${help}</span></div>` : key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' ? `<div class="full"><b>${label}</b>${picker(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   ${targetBox(x)}
   <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
 }
@@ -1115,18 +1116,19 @@ function reporterBox(id, v, said) {
   return `<select id="${id}" data-q="reporter" ${said}><option value="">Choose a name…</option>${names.map(n => `<option ${same(n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}${v && !names.some(same) ? `<option selected>${esc(v)}</option>` : ''}<option value="other">Someone not in this list…</option></select>`;
 }
 function field(q) {
-  if (R.fixed.includes(q.id) && /^Project (revised )?budget$/.test(q.carry)) return `<div class="q ${R.errors[q.id] ? 'bad' : ''}" id="f-${esc(q.id)}-q" tabindex="-1"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id]) || `<span class="mute">${q.carry === 'Project budget' ? 'Not entered yet' : 'No revised budget'}</span>`}</div><p class="help">Entered by Project Division.</p>${R.errors[q.id] ? `<p class="err">${esc(R.errors[q.id])}</p>` : ''}</div>`;
+  if (R.fixed.includes(q.id) && /^Project (revised )?budget$/.test(q.carry)) return `<div class="q ${R.errors[q.id] ? 'bad' : ''}" id="f-${esc(q.id)}-q" tabindex="-1"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id]) || `<span class="mute">${q.carry === 'Project budget' ? 'Not entered yet' : 'No revised budget'}</span>`}</div><p class="help">${q.carry === 'Project budget' ? 'For this financial year only, not for the whole duration. ' : ''}Entered by Project Division.</p>${R.errors[q.id] ? `<p class="err">${esc(R.errors[q.id])}</p>` : ''}</div>`;
   if (R.fixed.includes(q.id)) return `<div class="q" id="f-${esc(q.id)}-q"><b class="mute">${esc(q.label)}</b><div class="answer">${esc(R.answers[q.id])}</div><button class="link" data-act="info" data-id="${esc(R.projectId)}" aria-label="Change ${esc(q.label)}">Change</button></div>`;
   const v = R.answers[q.id] ?? '', id = 'f-' + esc(q.id), err = R.errors[q.id], said = (err ? `aria-invalid="true" aria-describedby="${id}-e"` : '') + (q.required ? ' aria-required="true"' : '');
   const number = q.type === 'Number' || q.type === 'Percent';
   const box = q.type === 'Table' ? table(q, true)
     : q.info === 'Director names' ? picker(`id="${id}" data-q="${esc(q.id)}"`, v)
+    : q.info === 'Duration' ? monthBoxes(`id="${id}" data-q="${esc(q.id)}"`, v, R.months)
     : q.id === 'reporter' && (team().length || D.faculty.length) ? reporterBox(id, v, said)
     : q.type === 'Long text' ? `<textarea id="${id}" data-q="${esc(q.id)}" ${said}>${esc(v)}</textarea>`
     : q.type === 'Choice' ? `<select id="${id}" data-q="${esc(q.id)}" class="half" ${said}><option value="">Choose…</option>${q.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
     : `<input id="${id}" data-q="${esc(q.id)}" type="${q.type === 'Date' ? 'date' : 'text'}" ${number ? 'inputmode="decimal"' : ''} class="${number || q.type === 'Date' ? 'half' : ''}" value="${esc(v)}" ${said}>`;
   const name = esc(q.label) + star(q);
-  return `<div class="q ${err ? 'bad' : ''} ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}" id="${id}-q" ${shown(q) ? '' : 'hidden'}>${q.type !== 'Table' ? `<label for="${id}">${name}</label>` : lonely(q) ? '' : `<b>${name}</b>`}${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${hint(q)}${box}${differBox(q)}${err ? `<p class="err" id="${id}-e">${esc(err)}</p>` : ''}</div>`;
+  return `<div class="q ${err ? 'bad' : ''} ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}" id="${id}-q" ${shown(q) ? '' : 'hidden'}>${q.info === 'Duration' ? `<b>${name}${DURATION_EN}</b>` : q.type !== 'Table' ? `<label for="${id}">${name}</label>` : lonely(q) ? '' : `<b>${name}</b>`}${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${hint(q)}${box}${differBox(q)}${err ? `<p class="err" id="${id}-e">${esc(err)}</p>` : ''}</div>`;
 }
 const hasSum = c => c.kind === 'sum' || c.kind === 'running';
 const columnSum = (c, rows, j) => total(rows.map((r, i) => plain(r[j]) === '' && c.kind === 'running' && R.canEdit ? sinceJuly(rows, i) : r[j])) || '0';
@@ -1284,7 +1286,10 @@ const acts = {
   monthYear: b => { const box = b.closest('.month'), next = b.getAttribute('aria-label'); calendar(box, +b.dataset.v); box.querySelector(`[aria-label="${next}"]`)?.focus(); },
   monthPick: b => {
     const box = b.closest('.month'), button = box.querySelector('[data-act=monthOpen]'); box.dataset.v = b.dataset.v; button.innerHTML = monthLabel(b.dataset.v); closeCalendars(); button.focus();
-    const [a, z] = [...document.querySelectorAll('.month')].map(m => m.dataset.v); if (a && z) $('duration').querySelector('[name=Duration]').value = `${wordsOf(a)} - ${wordsOf(z)}`;
+    const [a, z] = [...document.querySelectorAll('.month')].map(m => m.dataset.v); const hidden = document.querySelector('.duration [name=Duration]');
+    if (a && z && a > z) toast('The end month cannot be before the start month.');
+    hidden.value = a && z && a <= z ? `${wordsOf(a)} - ${wordsOf(z)}` : '';
+    if (R) { R.months = [a, z]; hidden.dispatchEvent(new Event('input', { bubbles: true })); }
   },
   projectAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', projectRow('')); list.lastElementChild.querySelector('select').focus(); },
   projectRemove: b => { const list = b.closest('.picker').firstElementChild; b.closest('.person').remove(); if (!list.children.length) list.innerHTML = projectRow(''); list.querySelector('select').focus(); },
@@ -1441,6 +1446,7 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'For this financial year only, not for the whole duration. Entered by Project Division.': 'শুধু চলতি অর্থবছরের বাজেট, পুরো মেয়াদকালের নয়। প্রকল্প বিভাগ দিয়েছে।',
   'Choose a project to set its team': 'টিম ঠিক করতে প্রকল্প বেছে নিন', 'Choose a project…': 'প্রকল্প বেছে নিন…', 'Choose from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে বেছে নিন', 'Projects of this person': 'এই ব্যক্তির প্রকল্পসমূহ',
   'Choose each project whose reports this person can fill in and submit.': 'এই ব্যক্তি যেসব প্রকল্পের প্রতিবেদন পূরণ ও জমা দিতে পারবেন সেগুলো বেছে নিন।', 'Add another project': 'আরেকটি প্রকল্প যোগ করুন',
   'Add from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে যোগ করুন', 'Tick a name to add that person. They can sign in as soon as you save, and see only the projects they are ticked for.': 'কাউকে যোগ করতে নামের পাশে টিক দিন। সংরক্ষণ করলেই তিনি সাইন ইন করতে পারবেন এবং শুধু যেসব প্রকল্পে টিক দেওয়া আছে সেগুলো দেখবেন।',
@@ -1562,7 +1568,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229104233';
+const BUILD = '20261229105531';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
