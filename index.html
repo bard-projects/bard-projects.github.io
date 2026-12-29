@@ -113,6 +113,7 @@ button.g-bar{position:absolute;top:11px;height:34px;min-height:0;padding:0;borde
 @media(max-width:700px){.g-in{--name:128px;--w:32px}button.g-name{font-size:14px;padding:8px}.g-name small{font-size:12px}.g-top label{margin-left:0}}
 @media(prefers-reduced-motion:reduce){button.g-bar,.g-bar>b,.g-meter i{transition:none}}
 .money-row{grid-template-columns:minmax(0,1.7fr) minmax(0,2fr) auto}.money-row .g-meter{margin:8px 0 6px}.money-row small{display:block}@media(max-width:700px){.money-row{grid-template-columns:minmax(0,1fr)}}
+.hint.limit{margin-top:12px}.hint.limit.over{background:#fde3df;color:#7a1408;border-left:5px solid #c0301c}
 .import h3{margin-bottom:6px}.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin:0 0 14px}.pickm{display:flex;gap:12px;align-items:center;background:#fff;color:#0f3444;border:2px solid #9ccfe3;border-radius:12px;padding:10px 14px;cursor:pointer}.pickm:has(:checked){border-color:#0b6186;background:#d3edf8}.pickm.off{opacity:.65;cursor:default;border-style:dashed;background:none;color:inherit}.pickm small{display:block}.again{display:flex;gap:10px;align-items:center;margin:0 0 12px}.last{opacity:.95}.last summary{font-weight:400}
 [data-look=dark] .pickm:not(.off){background:#0d2733;color:#d5eefa;border-color:#3b6c80}[data-look=dark] .pickm:has(:checked){background:#17506a;border-color:#7fd0f0}
 /* How to use the portal */
@@ -1413,6 +1414,34 @@ function owed() {
   const given = sum('ঋণ প্রদান'), back = sum('ঋণ আদায়');
   return `Last report (${esc(R.owed.label)}): <b>${esc(R.owed.value)}</b>. Add ${given} given and subtract ${back} recovered: <b>${total([R.owed.value, given, '-' + back])}</b>.`;
 }
+/* The budget of the year is the most a team can enter. The server has the same rule in checkBudget_(). */
+function overBudget(q) {
+  const m = R.limit, u = R.running?.id === q.id ? R.running : null; if (!m || !q.columns.some(c => c.component) || (q.id === 'next_plan' && !m.next)) return null;
+  const rows = R.answers[q.id] || [], out = { spent: '', others: '', text: '' }, worst = [];
+  if (u) {
+    const here = rows.map(r => tidy(r[u.component])), before = { ...u.before, ...u.least, ...u.end };
+    out.others = total(Object.keys(before).filter(n => !here.includes(n)).map(n => before[n]));
+    out.spent = total([...rows.map((r, i) => { const all = plain(r[u.total]) || sinceJuly(rows, i), now = plain(r[u.now]); return +now > +all ? now : all; }), out.others]) || '0'; worst.push([out.spent, 'spent since July']);
+  }
+  q.columns.forEach((c, j) => { if (c.kind === 'sum' && j !== u?.now) worst.push([total(rows.map(r => r[j])), 'planned']); });
+  const bad = worst.find(([n]) => +n > +m.amount);
+  if (bad) out.text = `Not allowed: ${+bad[0]} lakh taka ${bad[1]} is more than the ${m.revised ? 'revised' : 'approved'} budget of ${+m.amount} lakh taka for ${m.year}.`;
+  return out;
+}
+const few = n => { const t = (+n).toLocaleString('en-IN', { maximumFractionDigits: 4 }); return duo(t, bnNum(t)); };
+function budgetNote(q) {
+  const o = overBudget(q), m = R.limit; if (!o) return '';
+  if (o.text) return `<b>${esc(o.text)}</b>`;
+  return R.running?.id !== q.id ? '' : `${m.revised ? duo('Revised budget', 'সংশোধিত বাজেট') : duo('Approved budget', 'অনুমোদিত বাজেট')} ${duo(m.year, bnNum(m.year))}: <b>${few(m.amount)}</b>. ${duo('Spent since July', 'জুলাই থেকে ব্যয়')}: <b>${few(o.spent)}</b>. ${duo('Left', 'অবশিষ্ট')}: <b>${few(total([m.amount, '-' + o.spent]))}</b> ${duo('lakh taka', 'লক্ষ টাকা')}.${+o.others ? ` ${duo(`This includes ${+o.others} from components of earlier reports that are not in this table.`, `এর মধ্যে ${bnNum(+o.others)} আগের প্রতিবেদনের এমন অঙ্গের ব্যয়, যা এই ছকে নেই।`)}` : ''}`;
+}
+const budgetBox = q => { if (!R.canEdit || !overBudget(q)) return ''; const t = budgetNote(q); return `<div class="hint limit ${overBudget(q).text ? 'over' : ''}" id="f-${esc(q.id)}-m" role="status" ${t ? '' : 'hidden'}>${t}</div>`; };
+/* An amount that goes over the budget does not stay in its box. */
+function refuseCost(t) {
+  const q = R?.canEdit && t.dataset.r && R.questions.find(x => x.id === t.dataset.q), c = q && q.columns[t.dataset.c]; if (!c || !['sum', 'running'].includes(c.kind)) return;
+  const text = overBudget(q)?.text, was = t.dataset.was ?? ''; if (!text || +plain(t.value || 0) <= +plain(was || 0)) return;
+  t.value = was; rowsOf(q)[t.dataset.r][t.dataset.c] = was; retotal(q); changed();
+  const box = $(`f-${q.id}-m`); box.hidden = false; box.classList.add('over'); box.innerHTML = `<b>${esc(text)}</b> ${duo('The amount was taken out again.', 'অঙ্কটি বাদ দেওয়া হয়েছে।')}`; toast(text);
+}
 /* Says when typed totals and earlier reports disagree. Silent while some months are missing. */
 function differs(q) {
   const v = suggested(q); if (!v || q.type !== 'Table' || R.earlier.missing.length || isBlank(R.answers[q.id])) return '';
@@ -1468,7 +1497,7 @@ function field(q) {
     : q.type === 'Choice' ? `<select id="${id}" data-q="${esc(q.id)}" class="half" ${said}><option value="">Choose…</option>${q.options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
     : `<input id="${id}" data-q="${esc(q.id)}" type="${q.type === 'Date' ? 'date' : 'text'}" ${number ? 'inputmode="decimal"' : ''} class="${number || q.type === 'Date' ? 'half' : ''}" value="${esc(v)}" ${said}>`;
   const name = esc(q.label) + star(q);
-  return `<div class="q ${err ? 'bad' : ''} ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}" id="${id}-q" ${shown(q) ? '' : 'hidden'}>${q.info === 'Duration' ? `<b>${name}${DURATION_EN}</b>` : q.type !== 'Table' ? `<label for="${id}">${name}</label>` : lonely(q) ? '' : `<b>${name}</b>`}${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${hint(q)}${box}${differBox(q)}${err ? `<p class="err" id="${id}-e">${esc(err)}</p>` : ''}</div>`;
+  return `<div class="q ${err ? 'bad' : ''} ${q.type === 'Table' && !q.oneRow ? 'wide' : ''}" id="${id}-q" ${shown(q) ? '' : 'hidden'}>${q.info === 'Duration' ? `<b>${name}${DURATION_EN}</b>` : q.type !== 'Table' ? `<label for="${id}">${name}</label>` : lonely(q) ? '' : `<b>${name}</b>`}${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${hint(q)}${box}${budgetBox(q)}${differBox(q)}${err ? `<p class="err" id="${id}-e">${esc(err)}</p>` : ''}</div>`;
 }
 const hasSum = c => c.kind === 'sum' || c.kind === 'running';
 const columnSum = (c, rows, j) => total(rows.map((r, i) => plain(r[j]) === '' && c.kind === 'running' && R.canEdit ? sinceJuly(rows, i) : r[j])) || '0';
@@ -1523,6 +1552,7 @@ function retotal(q) {
     });
   });
   if ($(`f-${q.id}-k`)) $(`f-${q.id}-k`).innerHTML = eventTotals(q, rows);
+  if ($(`f-${q.id}-m`)) { const t = budgetNote(q), box = $(`f-${q.id}-m`); box.innerHTML = t; box.hidden = !t; box.classList.toggle('over', !!overBudget(q).text); }
   if ($(`f-${q.id}-d`)) { const t = differs(q); $(`f-${q.id}-d`).innerHTML = t; $(`f-${q.id}-d`).hidden = !t; }
   if ($('owed')) $('owed').innerHTML = owed();
 }
@@ -1757,8 +1787,10 @@ main.addEventListener('input', e => {
   if (R.errors[id]) { delete R.errors[id]; const box = $('f-' + id + '-q'); box.classList.remove('bad'); box.querySelector('.err').remove(); t.removeAttribute('aria-invalid'); }
   changed();
 });
+main.addEventListener('focusin', e => { if (e.target.dataset.r) e.target.dataset.was = e.target.value; });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (R) refuseCost(t);
   if (t.dataset.from) return pickSource(t);
   if (t.id === 'again') { R.again = t.checked; return; }
   if (t.closest('#gantt')) { if (t.id === 'g-done') drawPlan(); return; }
@@ -1912,6 +1944,7 @@ const DAY = '\\d{1,2} [A-Z][a-z]+ \\d{4}', SAY = [
   [/^Figures from (.+?) are shown beside the questions\. Check them, and correct them if needed\.(?: No report was sent for (.+), so please add those figures yourself\.)?$/, (a, b) => `${when(a)} প্রতিবেদনের সংখ্যাগুলো প্রশ্নের পাশে দেখানো হয়েছে। মিলিয়ে দেখুন, প্রয়োজনে সংশোধন করুন।${b ? ` ${when(b)} মাসের কোনো প্রতিবেদন নেই, তাই সেই সংখ্যাগুলো নিজে যোগ করুন।` : ''}`],
   [/^Up to (\d+) MB each\. Keep this page open until uploads finish\.$/, a => `প্রতিটি সর্বোচ্চ ${bnNum(a)} MB। আপলোড শেষ না হওয়া পর্যন্ত পাতাটি খোলা রাখুন।`], [/^Submit from (.+)$/, a => `জমা দেওয়া যাবে ${when(a)} থেকে`], [/^Uploading, (\d+)%$/, a => `আপলোড হচ্ছে, ${bnNum(a)}%`], [/^(Photo|Video|Document), ([\d.]+ [KM]B)$/, (a, b) => `${{ Photo: 'ছবি', Video: 'ভিডিও', Document: 'নথি' }[a]}, ${bnNum(b)}`],
   [/^Remove row (\d+)$/, a => bnNum(a) + ' নম্বর সারি সরান'], [/^Choose a component for row (\d+)$/, a => bnNum(a) + ' নম্বর সারির কম্পোনেন্ট বেছে নিন'], [/^([^]+), row (\d+)$/, (a, b) => `${a}, সারি ${bnNum(b)}`], [/^Change ([^]+)$/, a => 'বদলান: ' + a],
+  [/^Not allowed: ([\d.]+) lakh taka (spent since July|planned) is more than the (revised|approved) budget of ([\d.]+) lakh taka for ([\d-]+)\.$/, (a, b, c, d, e) => `দেওয়া যাবে না: ${b === 'planned' ? 'পরিকল্পিত ব্যয়' : 'জুলাই থেকে মোট ব্যয়'} ${bnNum(a)} লক্ষ টাকা, যা ${bnNum(e)} অর্থবছরের ${c === 'revised' ? 'সংশোধিত' : 'অনুমোদিত'} বাজেট ${bnNum(d)} লক্ষ টাকার বেশি।`],
   [/^Row (\d+): enter a number only under "(.+)"\.$/, (a, b) => `সারি ${bnNum(a)}: “${b}” ঘরে শুধু সংখ্যা লিখুন।`], [/^Row (\d+): choose one of the answers under "(.+)"\.$/, (a, b) => `সারি ${bnNum(a)}: “${b}” ঘরে একটি উত্তর বেছে নিন।`], [/^Row (\d+): enter how much of the work is complete, from 0 to 100, under "(.+)"\.$/, (a, b) => `সারি ${bnNum(a)}: “${b}” ঘরে কাজের কত ভাগ শেষ হয়েছে, ০ থেকে ১০০-এর মধ্যে লিখুন।`], [/^The total under "(.+)" is smaller than the numbers beside it\.$/, a => `“${a}” ঘরের মোট সংখ্যা পাশের সংখ্যাগুলোর চেয়ে কম।`],
   [/^Enter the (approved|revised) budget of ([^]+) as a number, in lakh taka\.$/, (a, b) => `${b}: ${WORD[a]} বাজেট সংখ্যায় লিখুন, লক্ষ টাকায়।`], [/^That file is larger than the (\d+) MB limit\.$/, a => `ফাইলটি ${bnNum(a)} MB-এর সীমার চেয়ে বড়।`], [/^You can submit this report from (\d{4})-(\d\d)-(\d\d), the last day of its period\. Until then, save it as a draft\.$/, (y, m, d) => `${bnNum(+d)} ${Object.values(MON)[m - 1]} ${bnNum(y)} (সময়কালের শেষ দিন) থেকে জমা দেওয়া যাবে। তার আগে খসড়া হিসেবে সংরক্ষণ করুন।`],
   [/^(.+ due days|Largest file MB) must be a whole number\.$/, a => `“${BN[a]}” পূর্ণ সংখ্যায় লিখুন।`],
@@ -1954,7 +1987,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229123224';
+const BUILD = '20261229123702';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
