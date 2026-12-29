@@ -113,6 +113,8 @@ button.g-bar{position:absolute;top:11px;height:34px;min-height:0;padding:0;borde
 @media(max-width:700px){.g-in{--name:128px;--w:32px}button.g-name{font-size:14px;padding:8px}.g-name small{font-size:12px}.g-top label{margin-left:0}}
 @media(prefers-reduced-motion:reduce){button.g-bar,.g-bar>b,.g-meter i{transition:none}}
 .money-row{grid-template-columns:minmax(0,1.7fr) minmax(0,2fr) auto}.money-row .g-meter{margin:8px 0 6px}.money-row small{display:block}@media(max-width:700px){.money-row{grid-template-columns:minmax(0,1fr)}}
+.import h3{margin-bottom:6px}.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px;margin:0 0 14px}.pickm{display:flex;gap:12px;align-items:center;background:#fff;color:#0f3444;border:2px solid #9ccfe3;border-radius:12px;padding:10px 14px;cursor:pointer}.pickm:has(:checked){border-color:#0b6186;background:#d3edf8}.pickm.off{opacity:.65;cursor:default;border-style:dashed;background:none;color:inherit}.pickm small{display:block}.again{display:flex;gap:10px;align-items:center;margin:0 0 12px}.last{opacity:.95}.last summary{font-weight:400}
+[data-look=dark] .pickm:not(.off){background:#0d2733;color:#d5eefa;border-color:#3b6c80}[data-look=dark] .pickm:has(:checked){background:#17506a;border-color:#7fd0f0}
 /* How to use the portal */
 #guide{scroll-margin-top:16px}#guide .big2{margin-bottom:18px}.mid{font-size:21px;margin:26px 0 12px}.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 28px}.steps li{counter-increment:s;padding-left:54px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:#ffc02e;color:#13261d;font-weight:800;font-size:19px;display:grid;place-items:center}[lang=bn]>.steps li::before{content:counter(s,bengali)}.steps p{margin:4px 0 0}
 .fold{background:var(--soft);color:var(--ink);border-radius:14px;margin-bottom:12px;border-left:8px solid var(--c,var(--fill))}.fold summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 18px}.fold>div{padding:4px 18px 14px}
@@ -400,8 +402,8 @@ function reportGuide(type) {
   }
   add(m ? '2' : '3', `Write the plan for the next ${of}. It appears by itself in part 1.2 of your next ${type.toLowerCase()} report.`, `পরবর্তী ${ofBnR} পরিকল্পনা লিখুন। আপনার পরের প্রতিবেদনের ১.২ অংশে এটি নিজে থেকেই বসবে।`);
   const before = m ? ['Fill this one in every month. Careful monthly figures make the quarterly report almost ready by itself.', 'এটি প্রতি মাসে পূরণ করুন। মাসিক সংখ্যাগুলো ঠিক থাকলে কোয়ার্টারের প্রতিবেদন প্রায় নিজে থেকেই তৈরি হয়ে যায়।']
-    : [`Send the ${q ? 'three monthly' : 'two quarterly'} reports of the period first. Then press “Fill in all empty answers from them”, check the figures and correct them if needed. Loan and savings amounts are added up, but the number of people is not, because the same person can appear in more than one ${q ? 'month' : 'quarter'}. Write that number yourself.`,
-      `আগে এই সময়ের ${q ? 'তিনটি মাসিক' : 'দুইটি কোয়ার্টারভিত্তিক'} প্রতিবেদন জমা দিন। তারপর “সব খালি ঘর সেখান থেকে পূরণ করুন” চেপে সংখ্যাগুলো মিলিয়ে দেখুন, প্রয়োজনে সংশোধন করুন। ঋণ ও সঞ্চয়ের টাকা নিজে থেকে যোগ হয়, কিন্তু মানুষের সংখ্যা যোগ হয় না, কারণ একই ব্যক্তি একাধিক ${ofBn === 'কোয়ার্টার' ? 'মাসে' : 'কোয়ার্টারে'} থাকতে পারেন। সেই সংখ্যাটি নিজে লিখুন।`];
+    : [`Send the ${q ? 'three monthly' : 'two quarterly'} reports of the period first. Then choose them under “Import from earlier reports”, press “Import”, check the figures and correct them if needed. Loan and savings amounts are added up, but the number of people is not, because the same person can appear in more than one ${q ? 'month' : 'quarter'}. Write that number yourself.`,
+      `আগে এই সময়ের ${q ? 'তিনটি মাসিক' : 'দুইটি কোয়ার্টারভিত্তিক'} প্রতিবেদন জমা দিন। তারপর “আগের প্রতিবেদন থেকে তথ্য আনুন” অংশে সেগুলো বেছে নিয়ে “তথ্য আনুন” চেপে সংখ্যাগুলো মিলিয়ে দেখুন, প্রয়োজনে সংশোধন করুন। ঋণ ও সঞ্চয়ের টাকা নিজে থেকে যোগ হয়, কিন্তু মানুষের সংখ্যা যোগ হয় না, কারণ একই ব্যক্তি একাধিক ${ofBn === 'কোয়ার্টার' ? 'মাসে' : 'কোয়ার্টারে'} থাকতে পারেন। সেই সংখ্যাটি নিজে লিখুন।`];
   const span = m ? ['Covers one month.', 'সময়কাল এক মাস।'] : q ? ['Covers three months: July to September, October to December, January to March, or April to June.', 'সময়কাল তিন মাস: জুলাই-সেপ্টেম্বর, অক্টোবর-ডিসেম্বর, জানুয়ারি-মার্চ অথবা এপ্রিল-জুন।'] : ['Covers six months: July to December, or January to June.', 'সময়কাল ছয় মাস: জুলাই-ডিসেম্বর অথবা জানুয়ারি-জুন।'];
   return both(`<p><b>${span[0]} Send it within ${n} days after the ${of} ends.</b></p><p>${before[0]}</p>${parts(en)}<p>At the end, choose the name of the officer who prepared the report.</p>`,
     `<p><b>${span[1]} ${ofBn} শেষ হওয়ার ${bnNum(n)} দিনের মধ্যে পাঠান।</b></p><p>${before[1]}</p>${parts(bn)}<p>সবশেষে প্রতিবেদন প্রদানকারী কর্মকর্তার নাম বেছে নিন।</p>`);
@@ -1333,13 +1335,73 @@ const star = q => q.required ? ' <span class="star" aria-hidden="true">*</span>'
 const colName = c => (c.group ? c.group + ', ' : '') + c.label;
 const isBlank = v => !v?.length || (Array.isArray(v) && !v.some(r => r.some(x => String(x ?? '').trim())));
 const suggested = q => { const v = R.earlier?.answers[q.id]; return isBlank(v) ? null : v; };
+const rowLine = (q, r) => { const cells = q.columns.map((c, j) => { const x = c.kind === 'rowtotal' ? rowTotal(q, r, j) : r[j]; return x ? (j ? `${esc(colName(c))}: <b>${esc(x)}</b>` : `<b>${esc(x)}</b>`) : ''; }); return `<li>${cells.filter(Boolean).join('; ')}</li>`; };
+const duo = (en, bn) => `<span class="only-en" lang="en" translate="no">${en}</span><span class="only-bn" lang="bn" translate="no">${bn}</span>`;
+
+/* Import into a longer report: the team chooses which months or quarters to add up. */
+const spanEn = (a, b) => a === b ? enMonth(a) : `${enMonth(a)} to ${enMonth(b)}`, enMonth = m => `${Object.keys(MON)[m.slice(5) - 1]} ${m.slice(0, 4)}`;
+function importBox() {
+  const p = R.period; if (!R.canEdit || p.first === p.last) return '';
+  R.pick ||= new Set(R.earlier?.keys || []);
+  const months = []; for (let m = p.first; m <= p.last; m = nextMonth(m)) months.push(m);
+  const choice = s => `<label class="pickm"><input type="checkbox" data-from="${esc(s.key)}" ${R.pick.has(s.key) ? 'checked' : ''}><span><b>${duo(spanEn(s.first, s.last), spanBn(s.first, s.last))}</b><small>${s.type === 'Monthly' ? duo('Monthly report', 'মাসিক প্রতিবেদন') : duo('Quarterly report', 'কোয়ার্টারভিত্তিক প্রতিবেদন')}</small><small>${duo('Spent', 'ব্যয়')}: <b>${s.spent ? duo(lakh(s.spent), bangla(lakh(s.spent))) : '–'}</b></small></span></label>`;
+  const none = m => `<div class="pickm off"><span><b>${duo(enMonth(m), wordsOf(m))}</b><small>${duo('No report sent', 'প্রতিবেদন জমা হয়নি')}</small></span></div>`;
+  const quarters = R.sources.filter(s => s.type === 'Quarterly'), monthly = m => R.sources.find(s => s.type === 'Monthly' && s.first === m), covered = m => quarters.some(s => s.first <= m && m <= s.last);
+  return `<div class="hint import"><h3>${duo('Import from earlier reports', 'আগের প্রতিবেদন থেকে তথ্য আনুন')}</h3>
+  <p>${R.sources.length ? duo('Choose the reports and press Import. Their figures are added up and written into this report, so you only check them and add what is missing.', 'প্রতিবেদনগুলো বেছে নিয়ে “তথ্য আনুন” চাপুন। সেগুলোর সংখ্যা যোগ হয়ে এই প্রতিবেদনে বসে যাবে। আপনি শুধু মিলিয়ে দেখবেন এবং যা বাকি আছে তা লিখবেন।') : duo('No monthly report of this period has been sent yet. Send the monthly reports first, and you can import them here instead of typing again.', 'এই সময়ের কোনো মাসিক প্রতিবেদন এখনো জমা হয়নি। আগে মাসিক প্রতিবেদন জমা দিন, তাহলে আবার না লিখে এখানে তথ্য আনতে পারবেন।')}</p>
+  <div class="picks">${quarters.map(choice).join('')}${months.map(m => monthly(m) ? choice(monthly(m)) : covered(m) ? '' : none(m)).join('')}</div>
+  ${R.sources.length ? `<p id="pickSum">${pickSum()}</p><label class="again"><input type="checkbox" id="again" ${R.again ? 'checked' : ''}><span>${duo('Also replace what is already written in this report', 'এই প্রতিবেদনে আগে লেখা তথ্যও বদলে দিন')}</span></label>
+  <div class="row"><button type="button" id="importNow" data-act="importNow" ${R.pick.size ? '' : 'disabled'}>${duo('Import', 'তথ্য আনুন')}</button>${R.undo ? `<button type="button" class="alt" data-act="importUndo">${duo('Undo the import', 'আগের অবস্থায় ফিরুন')}</button>` : ''}</div>` : ''}</div>`;
+}
+/* The spending of the chosen reports, added up in the open so that it can be checked. */
+function pickSum() {
+  const list = R.sources.filter(s => R.pick.has(s.key) && s.spent); if (!list.length) return '';
+  const n = v => (+v).toLocaleString('en-IN', { maximumFractionDigits: 4 }), sum = total(list.map(s => s.spent)), line = list.length > 1 ? list.map(s => n(s.spent)).join(' + ') + ' = ' : '';
+  return `${duo('Total spending', 'মোট ব্যয়')}: <b>${duo(`${line}${n(sum)} lakh taka`, `${bnNum(line + n(sum))} লক্ষ টাকা`)}</b>`;
+}
+/* A quarter already holds its months, so choosing one of them lets go of the other. */
+function pickSource(t) {
+  const s = R.sources.find(x => x.key === t.dataset.from), over = x => x !== s && x.first <= s.last && s.first <= x.last;
+  if (t.checked) { R.sources.filter(over).forEach(x => R.pick.delete(x.key)); R.pick.add(s.key); } else R.pick.delete(s.key);
+  document.querySelectorAll('[data-from]').forEach(b => { b.checked = R.pick.has(b.dataset.from); }); $('importNow').disabled = !R.pick.size; $('pickSum').innerHTML = pickSum();
+}
+
+/* The report before this one, as an example to start from. Its words can be copied; its figures are only shown. */
+const isWords = c => !isNum(c) && !['rowtotal', 'total', 'running', 'percent'].includes(c.kind);
+function lastTime(q) {
+  const v = R.previous?.answers[q.id];
+  if (isBlank(v) || q.type === 'Choice' || q.type === 'Date' || q.id === 'reporter' || (q.carry && q.type !== 'Table') || (q.type === 'Table') !== Array.isArray(v)) return null;
+  return q.type === 'Table' && (q.oneRow || v.some(r => r.length !== q.columns.length)) ? null : v;
+}
+/* The rows whose words can be reused. In the tables of components, words with a number in them, such as "2 courses", belong to that period only. */
+function wordsOnly(q) {
+  const v = lastTime(q); if (!v) return null;
+  const at = q.columns.findIndex(c => c.component), plan = q.columns.some(c => c.kind === 'running') && q.columns.find(c => c.group)?.group;
+  const rows = v.map(r => r.map((x, j) => { const c = q.columns[j]; return j === at ? x : !isWords(c) || (at >= 0 && (/\d/.test(plain(x)) || c.group === plan)) ? '' : x; }));
+  return rows.some(r => r.some((x, j) => j !== at && x)) ? rows : null;
+}
+function example(q) {
+  const v = lastTime(q); if (!v || suggested(q)) return '';
+  const p = R.previous, head = duo('Your last report', 'আপনার আগের প্রতিবেদন') + `: <span>${esc(p.label)}</span>`;
+  if (q.type === 'Number' || q.type === 'Percent') return `<p class="help">${head}: <b translate="no">${esc(v)}</b></p>`;
+  const can = q.type === 'Table' ? wordsOnly(q) : true;
+  return `<details class="hint last"><summary>${head}</summary>${q.type === 'Table' ? `<ul translate="no">${v.map(r => rowLine(q, r)).join('')}</ul>` : `<p class="answer">${esc(v)}</p>`}${can ? `<button type="button" class="alt" data-act="useLast" data-q="${esc(q.id)}">${q.type === 'Table' ? duo('Copy the words, not the numbers', 'শুধু লেখাগুলো আনুন, সংখ্যা নয়') : duo('Start from this text', 'এই লেখা দিয়ে শুরু করুন')}</button>` : ''}</details>`;
+}
+function useLast(q) {
+  if (q.type !== 'Table') { const now = String(R.answers[q.id] || '').trim(), old = lastTime(q); if (!now.includes(old)) R.answers[q.id] = now ? now + '\n' + old : old; return; }
+  const from = wordsOnly(q), at = q.columns.findIndex(c => c.component);
+  if (isBlank(R.answers[q.id])) { R.answers[q.id] = from.filter(r => r.some(Boolean)); return; }
+  if (at < 0) { R.answers[q.id] = [...R.answers[q.id], ...from.filter(r => r.some(Boolean) && !R.answers[q.id].some(x => r.every((w, j) => !w || tidy(w) === tidy(x[j]))))]; return; }
+  // Components keep their rows, and nothing already written is changed.
+  R.answers[q.id].forEach(row => { const old = from.find(r => nameKey(r[at]) === nameKey(row[at])); if (old) old.forEach((w, j) => { if (w && !String(row[j] ?? '').trim()) row[j] = w; }); });
+}
 function hint(q) {
   const v = suggested(q), notes = R.earlier?.notes[q.id] || []; let out = '';
   if (v) {
-    const row = r => { const cells = q.columns.map((c, j) => { const x = c.kind === 'rowtotal' ? rowTotal(q, r, j) : r[j]; return x ? (j ? `${esc(colName(c))}: <b>${esc(x)}</b>` : `<b>${esc(x)}</b>`) : ''; }); return `<li>${cells.filter(Boolean).join('; ')}</li>`; };
-    out += `<details class="hint" open><summary>From your ${esc(R.earlier.type)} reports</summary>${q.type === 'Table' ? `<ul>${v.map(row).join('')}</ul>` : `<p class="answer"><b>${esc(v)}</b></p>`}
+    out += `<details class="hint" open><summary>From your ${esc(R.earlier.type)} reports</summary>${q.type === 'Table' ? `<ul>${v.map(r => rowLine(q, r)).join('')}</ul>` : `<p class="answer"><b>${esc(v)}</b></p>`}
     ${notes.length ? `<p>${notes.map(esc).join('<br>')}<br>The number of people is not added up, because the same person can appear in more than one month.</p>` : ''}<button type="button" class="alt" data-act="useEarlier" data-q="${esc(q.id)}">${isBlank(R.answers[q.id]) || R.running?.id === q.id ? 'Use these figures' : 'Replace with these figures'}</button></details>`;
   }
+  out += example(q);
   const u = R.running;
   if (u?.id === q.id && Object.values(u.before).some(Number)) out += `<div class="hint"><b>Spent since July, before this report (lakh taka)</b><ul>${Object.entries(u.before).map(([n, x]) => `<li>${esc(n)}: <b>${esc(x)}</b></li>`).join('')}</ul></div>`;
   if (u?.id === q.id && !u.known && !Object.keys(u.end).length) out += '<p class="help">There is no earlier report this financial year, so please type the total spent since July yourself. From the next report, the portal adds it up.</p>';
@@ -1490,7 +1552,7 @@ function reportPage() {
   ${division() && (st === 'Submitted' || st === 'Accepted') ? `<p class="row">${R.wordUrl ? `<a class="btn" href="${esc(R.wordUrl)}" target="_blank" rel="noopener">Open the Word file</a>` : ''}${R.documentUrl ? `<a href="${esc(R.documentUrl)}" target="_blank" rel="noopener">Open the Google Doc copy</a>` : ''}${R.wordUrl && R.documentUrl ? '' : '<button class="alt" data-act="makeDoc">Save the Word file in Drive</button>'}</p>` : ''}
   ${R.canEdit ? `<p class="mute">${R.carried ? 'Details that rarely change, and the plan from your last report, are filled in for you. Please check them. ' : ''}Questions marked <span class="star">*</span> must be answered. You can type numbers in Bangla or English.</p>` : ''}
   ${R.canEdit ? `<details class="fold"><summary>How to fill in this report</summary>${reportGuide(R.type)}</details>` : ''}
-  ${R.canEdit && R.earlier ? `<div class="hint"><p><b>You do not need to type the same figures twice.</b> Figures from ${R.earlier.from.map(esc).join(', ')} are shown beside the questions. Check them, and correct them if needed.${R.earlier.missing.length ? ` No report was sent for ${R.earlier.missing.join(', ')}, so please add those figures yourself.` : ''}</p><button type="button" data-act="useAll">Fill in all empty answers from them</button></div>` : ''}
+  ${importBox()}
   ${sections.map((s, i) => `<section>${part(R.questions.find(q => q.section === s).id, i, `${esc(s || 'Report')}${R.canEdit && R.questions.some(q => q.section === s && lonely(q) && q.required) ? star({ required: true }) : ''}`)}${R.questions.filter(q => q.section === s).map(R.canEdit ? field : answer).join('')}</section>`).join('')}
   <section>${part('files', sections.length, 'Photos, videos and documents')}
   ${R.canEdit ? `<p class="mute">Up to ${D.maxFileMb} MB each. Keep this page open until uploads finish.</p><p><label class="btn" for="pick">Add files</label><input id="pick" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></p>` : ''}
@@ -1554,10 +1616,17 @@ const acts = {
   mexcel: () => saveAs(excelFile($('msheet')), fileName() + '.xlsx'),
   mmake: () => makeReport(),
   useEarlier: b => { useEarlier(R.questions.find(q => q.id === b.dataset.q)); keepPlace(draw); changed(); toast('Filled in. Please check the figures.'); },
-  useAll: () => {
-    R.questions.forEach(q => { if (R.running?.id === q.id ? R.answers[q.id]?.every(r => isBlank(r[R.running.now])) ?? true : isBlank(R.answers[q.id])) useEarlier(q); });
-    keepPlace(draw); changed(); toast('Filled in. Please check the figures.');
+  useLast: b => { useLast(R.questions.find(q => q.id === b.dataset.q)); keepPlace(draw); changed(); toast('Copied. Please change what is different this time.'); },
+  importNow: async () => {
+    const rep = R, e = await api('importReports', { projectId: R.projectId, type: R.type, period: R.period.id, from: [...R.pick] }); if (R !== rep) return;
+    const before = JSON.stringify(R.answers), empty = q => R.running?.id === q.id ? R.answers[q.id]?.every(r => isBlank(r[R.running.now])) ?? true : isBlank(R.answers[q.id]);
+    R.earlier = e; R.pick = new Set(e.keys);
+    R.questions.forEach(q => { if (R.fixed.includes(q.id)) return; if (R.again || empty(q)) useEarlier(q); if (!isBlank(e.latest[q.id]) && (R.again || isBlank(R.answers[q.id]))) R.answers[q.id] = JSON.parse(JSON.stringify(e.latest[q.id])); });
+    R.questions.filter(q => q.type === 'Table').forEach(settle);
+    if (JSON.stringify(R.answers) === before) { keepPlace(draw); return toast('Nothing new to import. The answers are already filled in.'); }
+    R.undo = before; keepPlace(draw); changed(); toast('Imported. Please check the figures and add what is missing.');
   },
+  importUndo: () => { R.answers = JSON.parse(R.undo); R.undo = null; keepPlace(draw); changed(); toast('The report is as it was before the import.'); },
   componentAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', componentRow('')); list.lastElementChild.querySelector('input').focus(); },
   personAdd: b => { const list = b.previousElementSibling; list.insertAdjacentHTML('beforeend', personRow('')); list.lastElementChild.querySelector('select').focus(); },
   monthOpen: b => {
@@ -1690,6 +1759,8 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.from) return pickSource(t);
+  if (t.id === 'again') { R.again = t.checked; return; }
   if (t.closest('#gantt')) { if (t.id === 'g-done') drawPlan(); return; }
   if (t.matches('.cal select')) { calendar(t.closest('.month'), +t.value); return; }
   if (t.id === 'byear') {
@@ -1783,7 +1854,7 @@ const BN = {
   'This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.': 'এটি কোনো সরকারি ওয়েবসাইট নয়। বার্ড, কুমিল্লার চলমান প্রায়োগিক গবেষণার অগ্রগতি প্রতিবেদন সংগ্রহের একটি ওয়েব পোর্টাল।',
   'Green': 'সবুজ', 'Light': 'উজ্জ্বল', 'Dark': 'গাঢ়', 'Colours': 'রং', 'Pages': 'পাতা', 'Loading…': 'লোড হচ্ছে…', 'Loading your reports…': 'আপনার প্রতিবেদন লোড হচ্ছে…', 'Loading sign-in…': 'সাইন ইন লোড হচ্ছে…', 'Signing you in…': 'সাইন ইন হচ্ছে…',
   'Send your project reports in one place': 'এক জায়গা থেকেই প্রকল্পের প্রতিবেদন পাঠান', 'Sign in with the Google email the Project Division has approved for you.': 'প্রকল্প বিভাগ আপনার যে গুগল ইমেইল অনুমোদন করেছে, সেটি দিয়ে সাইন ইন করুন।', 'The portal did not open': 'পোর্টাল খোলা যায়নি', 'Try again': 'আবার চেষ্টা করুন',
-  'Home': 'হোম', 'Work plans': 'কর্মপরিকল্পনা', 'Work plan (Gantt chart)': 'কর্মপরিকল্পনা (গ্যান্ট চার্ট)', 'A work plan can have up to 80 activities.': 'একটি কর্মপরিকল্পনায় সর্বোচ্চ ৮০টি কাজ রাখা যায়।', 'Removed. Press Undo to bring it back.': 'মুছে ফেলা হয়েছে। ফিরিয়ে আনতে “আগের অবস্থা” চাপুন।', 'One of the activities is not valid. Reload the page and try again.': 'একটি কাজের তথ্য সঠিক নয়। পাতাটি আবার খুলে চেষ্টা করুন।', 'This work plan is too long to save. Shorten the names of the activities.': 'কর্মপরিকল্পনাটি সংরক্ষণের জন্য বেশি বড়। কাজের নামগুলো ছোট করুন।', 'Someone else changed this work plan. Their version is shown now, so please make your last change again.': 'অন্য কেউ এই কর্মপরিকল্পনা বদলেছেন। এখন তাঁর সংস্করণটি দেখানো হচ্ছে, তাই আপনার শেষ পরিবর্তনটি আবার করুন।', 'All reports': 'সব প্রতিবেদন', 'My projects': 'আমার প্রকল্প', 'Highlights': 'উল্লেখযোগ্য খবর', 'Admin panel': 'অ্যাডমিন প্যানেল', 'Help': 'সাহায্য', 'Sign out': 'সাইন আউট', 'Approved budgets': 'অনুমোদিত বাজেট', 'Projects': 'প্রকল্প', 'People': 'ব্যবহারকারী', 'Portal setup': 'পোর্টাল সেটআপ',
+  'Home': 'হোম', 'Copied. Please change what is different this time.': 'আনা হয়েছে। এবার যা আলাদা তা বদলে নিন।', 'Nothing new to import. The answers are already filled in.': 'নতুন কিছু আনার নেই। উত্তরগুলো আগেই পূরণ করা আছে।', 'Imported. Please check the figures and add what is missing.': 'তথ্য আনা হয়েছে। সংখ্যাগুলো মিলিয়ে দেখুন এবং যা বাকি আছে তা লিখুন।', 'The report is as it was before the import.': 'প্রতিবেদনটি তথ্য আনার আগের অবস্থায় ফিরেছে।', 'Choose at least one report to import from.': 'তথ্য আনতে অন্তত একটি প্রতিবেদন বেছে নিন।', 'This report can no longer be changed.': 'এই প্রতিবেদন আর বদলানো যাবে না।', 'Work plans': 'কর্মপরিকল্পনা', 'Work plan (Gantt chart)': 'কর্মপরিকল্পনা (গ্যান্ট চার্ট)', 'A work plan can have up to 80 activities.': 'একটি কর্মপরিকল্পনায় সর্বোচ্চ ৮০টি কাজ রাখা যায়।', 'Removed. Press Undo to bring it back.': 'মুছে ফেলা হয়েছে। ফিরিয়ে আনতে “আগের অবস্থা” চাপুন।', 'One of the activities is not valid. Reload the page and try again.': 'একটি কাজের তথ্য সঠিক নয়। পাতাটি আবার খুলে চেষ্টা করুন।', 'This work plan is too long to save. Shorten the names of the activities.': 'কর্মপরিকল্পনাটি সংরক্ষণের জন্য বেশি বড়। কাজের নামগুলো ছোট করুন।', 'Someone else changed this work plan. Their version is shown now, so please make your last change again.': 'অন্য কেউ এই কর্মপরিকল্পনা বদলেছেন। এখন তাঁর সংস্করণটি দেখানো হচ্ছে, তাই আপনার শেষ পরিবর্তনটি আবার করুন।', 'All reports': 'সব প্রতিবেদন', 'My projects': 'আমার প্রকল্প', 'Highlights': 'উল্লেখযোগ্য খবর', 'Admin panel': 'অ্যাডমিন প্যানেল', 'Help': 'সাহায্য', 'Sign out': 'সাইন আউট', 'Approved budgets': 'অনুমোদিত বাজেট', 'Projects': 'প্রকল্প', 'People': 'ব্যবহারকারী', 'Portal setup': 'পোর্টাল সেটআপ',
   'Welcome': 'স্বাগতম', 'You are up to date': 'সব প্রতিবেদন পাঠানো হয়েছে', 'See all reports': 'সব প্রতিবেদন দেখুন', 'Go to my projects': 'আমার প্রকল্পে যান', 'Active projects': 'চলমান প্রকল্প', 'Your projects': 'আপনার প্রকল্প', 'Approved budget, lakh taka': 'অনুমোদিত বাজেট, লক্ষ টাকা', 'Reports to send now': 'এখন পাঠাতে হবে', 'Reports received': 'প্রাপ্ত প্রতিবেদন',
   'Choose what to show': 'কোনটি দেখাবেন বেছে নিন', 'Previous': 'আগেরটি', 'Next': 'পরেরটি', 'Send a story': 'লেখা পাঠান', 'See all highlights': 'সব খবর দেখুন', 'No highlights yet': 'এখনো কোনো খবর নেই', 'Send a success story, a case study or an important update from your project. It appears here after Project Division chooses it.': 'আপনার প্রকল্পের সাফল্যের গল্প, কেস স্টাডি বা গুরুত্বপূর্ণ খবর পাঠান। প্রকল্প বিভাগ বেছে নিলে এখানে দেখা যাবে।',
   'Recently received reports': 'সম্প্রতি প্রাপ্ত প্রতিবেদন', 'Read more': 'বিস্তারিত পড়ুন', 'Success story': 'সাফল্যের গল্প', 'Case study': 'কেস স্টাডি', 'Update': 'হালনাগাদ খবর', 'Success stories, case studies and important updates from the projects.': 'প্রকল্পসমূহের সাফল্যের গল্প, কেস স্টাডি ও গুরুত্বপূর্ণ খবর।', 'Waiting for your choice': 'আপনার সিদ্ধান্তের অপেক্ষায়', 'Your stories that are not shown yet': 'আপনার যেসব লেখা এখনো দেখানো হচ্ছে না', 'Open': 'খুলুন',
@@ -1883,7 +1954,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229121320';
+const BUILD = '20261229123224';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
