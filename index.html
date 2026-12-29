@@ -94,6 +94,24 @@ form.box{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230p
 #tphoto img{max-height:240px;max-width:100%;border-radius:12px;display:block;margin:8px 0}.btn.alt{background:transparent;color:var(--ink);border-color:var(--mute)}
 /* Ministry reports: the page shown is the paper that is downloaded, so it stays black on white */
 .sheet{background:#fff;color:#000;color-scheme:light;font-size:16px;overflow-x:auto;--line:#000;padding:clamp(18px,4vw,48px)}.sheet h2,.sheet h3{margin:0 0 6px;font-size:18px}.sheet h3{margin-top:18px;font-size:17px}.sheet .c{text-align:center;max-width:none}.sheet p{max-width:none;margin:0 0 8px}.sheet ul{margin:0;padding-left:20px}.sheet table{margin:10px 0 20px;min-width:640px}.sheet :is(th,td){border:1px solid #000;padding:5px 7px;vertical-align:top;background:none;font-size:15px}.sheet th{text-align:center;font-weight:700;background:#eee}.sheet .r{text-align:right;font-variant-numeric:tabular-nums}.sheet .plain td{border:0;text-align:center;padding-top:48px}.sheet mark{background:#ffe066;color:#000}
+/* Work plan (Gantt chart) */
+.g-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.g-top label{margin-left:auto;font-size:15px;display:flex;gap:8px;align-items:center}.g-top select{width:auto}.g-top button{min-height:42px;padding:6px 14px}#g-state{font-size:15px;color:var(--mute);margin:0 0 10px;min-height:1.5em}#g-state button{min-height:0}
+.g-sum{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px;font-weight:600}.g-sum b{font-size:26px;font-variant-numeric:tabular-nums}.g-meter{position:relative;height:14px;border-radius:9px;background:var(--soft);margin:0 0 18px}.g-meter i{display:block;height:100%;border-radius:9px;background:#7ccf4a;transition:width .8s}.g-meter b{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:#e2452f}
+.gantt{container-type:inline-size;overflow-x:auto;border:1px solid var(--line);border-radius:14px;overscroll-behavior-x:contain;position:relative}.g-in{min-width:calc(var(--name) + var(--n)*var(--w));--name:290px;--w:36px}
+.g-row{display:flex;border-top:1px solid var(--line)}.g-row:first-child{border:0}.g-name{flex:0 0 var(--name);position:sticky;left:0;z-index:2;background:var(--bg);border-right:1px solid var(--line)}
+button.g-name{display:block;border:0;border-right:1px solid var(--line);border-radius:0;color:var(--ink);text-align:left;font-weight:600;font-size:16px;line-height:1.35;padding:9px 12px;min-height:60px;overflow-wrap:anywhere}button.g-name:hover:not(:disabled){transform:none;filter:none;background:var(--soft)}.g-name small{display:block;font-weight:400;font-size:14px;color:var(--mute)}.g-name small i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--k);margin-right:5px}
+.g-track{flex:1;position:relative;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/var(--n)))}.g-head{font-size:13px;color:var(--mute)}.g-head .g-name{display:flex;align-items:end;padding:6px 12px;font-weight:600}.g-years,.g-months{display:flex}.g-years span{border-left:1px solid var(--line);padding:3px 6px;font-weight:700;color:var(--ink);overflow:hidden;white-space:nowrap;box-sizing:border-box}.g-months span{flex:1 1 0;min-width:0;text-align:center;padding:2px 0 5px;overflow:hidden}.g-months .on{background:#ffc02e;color:#13261d;font-weight:700;border-radius:6px 6px 0 0}
+.g-now{position:absolute;top:0;bottom:0;width:2px;background:#e2452f;z-index:1;pointer-events:none}
+.g-was{position:absolute;bottom:5px;height:4px;border-radius:3px;background:var(--mute);opacity:.75}
+button.g-bar{position:absolute;top:11px;height:34px;min-height:0;padding:0;border:0;border-radius:9px;background:color-mix(in srgb,var(--k) 38%,#fff);color:#10291f;font-size:14px;font-weight:700;display:block;text-align:left;overflow:visible;transition:left .45s cubic-bezier(.2,.8,.3,1),width .45s cubic-bezier(.2,.8,.3,1);box-shadow:0 0 0 1px color-mix(in srgb,var(--k) 75%,#000)}button.g-bar:hover:not(:disabled){transform:none}
+.g-bar>b{position:absolute;inset:0 auto 0 0;background:var(--k);border-radius:9px;transition:width .5s}.g-bar>span{position:relative;padding:0 9px;line-height:34px;white-space:nowrap}.can .g-bar{cursor:grab;touch-action:pan-y}.can .g-bar>span{padding-left:15px}.g-drag .g-bar{cursor:grabbing;transition:none}
+.g-side{position:absolute;top:0;bottom:0;width:14px;cursor:ew-resize;touch-action:none;z-index:2}.g-side::after{content:'';position:absolute;top:9px;bottom:9px;left:5px;width:3px;border-radius:2px;background:#10291f;opacity:.45}.g-side[data-side=start]{left:0}.g-side[data-side=end]{right:0}
+.g-bar em{position:absolute;bottom:calc(100% + 3px);left:0;background:#13261d;color:#fff;font-style:normal;font-size:13px;padding:2px 8px;border-radius:6px;white-space:nowrap;z-index:3}
+.g-far{position:absolute;top:18px;left:8px;font-size:13px;color:var(--mute);white-space:nowrap}
+.g-edit{position:sticky;left:0;width:100cqw;box-sizing:border-box;background:var(--soft);padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 18px;border-top:1px solid var(--line);z-index:3}.g-edit .full{grid-column:1/-1}.g-edit label,.g-edit legend{font-weight:600;font-size:15px}.g-edit fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1.3fr 1fr;gap:6px}.g-edit legend{padding:0}.g-edit input[type=range]{min-height:36px;padding:0;border:0;accent-color:#0a5a43;background:none}.g-edit button{min-height:40px;padding:4px 14px}
+.g-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:12px 0 0;font-size:14px;color:var(--mute)}.g-key i{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--k);margin-right:6px;vertical-align:-2px}.g-key .line{height:4px;vertical-align:3px;background:var(--mute)}.g-key .now{width:3px;background:#e2452f}
+@media(max-width:700px){.g-in{--name:128px;--w:32px}button.g-name{font-size:14px;padding:8px}.g-name small{font-size:12px}.g-top label{margin-left:0}}
+@media(prefers-reduced-motion:reduce){button.g-bar,.g-bar>b,.g-meter i{transition:none}}
 /* How to use the portal */
 #guide{scroll-margin-top:16px}#guide .big2{margin-bottom:18px}.mid{font-size:21px;margin:26px 0 12px}.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px 28px}.steps li{counter-increment:s;padding-left:54px;position:relative}.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:#ffc02e;color:#13261d;font-weight:800;font-size:19px;display:grid;place-items:center}[lang=bn]>.steps li::before{content:counter(s,bengali)}.steps p{margin:4px 0 0}
 .fold{background:var(--soft);color:var(--ink);border-radius:14px;margin-bottom:12px;border-left:8px solid var(--c,var(--fill))}.fold summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 18px}.fold>div{padding:4px 18px 14px}
@@ -398,7 +416,7 @@ const toTop = () => { const g = location.hash === '#help' && !R && $('guide'); i
 const division = () => D.me.role === 'Project Division';
 function pages() {
   const mine = D.projects.some(p => p.mine);
-  return [['home', 'Home'], ...(division() ? [['board', 'All reports'], ['ministry', 'Ministry reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []), ['highlights', 'Highlights'],
+  return [['home', 'Home'], ...(division() ? [['board', 'All reports'], ['plans', 'Work plans'], ['ministry', 'Ministry reports']] : []), ...(mine || !division() ? [['mine', 'My projects']] : []), ['highlights', 'Highlights'],
     ...(D.me.admin ? [['admin', 'Admin panel']] : []), ['help', 'Help']];
 }
 const ADMIN = [['budgets', 'Approved budgets'], ['projects', 'Projects'], ['people', 'People'], ['setup', 'Portal setup']];
@@ -406,14 +424,16 @@ function draw() {
   if (D) $('brand').textContent = D.name;
   if (!D) return;
   document.body.classList.remove('welcome');
+  if (V.plan && !D.projects.some(p => p.id === V.plan)) V.plan = null;
   const list = pages(), asked = location.hash.slice(1), admin = D.me.admin && (asked === 'admin' || ADMIN.some(p => p[0] === asked));
   const here = admin ? (asked === 'admin' ? 'budgets' : asked) : list.some(p => p[0] === asked) ? asked : list[0][0];
   $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === (admin ? 'admin' : here) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('who').innerHTML = `<span translate="no">${esc(D.me.name || D.me.email)}</span><button class="link" data-act="out">Sign out</button>`;
   const sub = admin ? `<nav class="sub" aria-label="Admin panel">${ADMIN.map(([id, t]) => `<a href="#${id}" ${id === here ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : '';
-  main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, highlights: highlightsPage, board, ministry: ministryPage, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
+  main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.plan ? planPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, highlights: highlightsPage, board, plans: plansPage, ministry: ministryPage, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
   budgetChanged(); loadPhotos();
   if ($('msheet')) paper();
+  if ($('gantt')) { openPlan(V.info?.id || V.plan); drawPlan(); }
 }
 
 function board() {
@@ -518,9 +538,196 @@ function infoPage() {
   const x = D.projects.find(p => p.id === V.info.id);
   return `<p><button class="link" data-act="infoBack">${V.info.report ? 'Back to the report' : 'Back'}</button></p><div class="banner"><div><h1 class="${x.name.length > 40 ? 'long' : ''}">${esc(x.name)}</h1>
   <p class="mute">Project information. Enter it once, and every report will use it. You can change it here at any time. Reports already sent stay as they are.</p></div>${scene(theme(x.name))}</div>
-  <form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Duration' ? `<div class="full"><b>${label}${DURATION_EN}</b>${monthBoxes(`id="i${i}"`, x.information[key] || '')}<span class="opt" style="font-size:14px">${help}</span></div>` : key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' || key === 'Components' ? `<div class="full"><b>${label}</b>${(key === 'Components' ? componentList : picker)(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
+  ${V.info.report ? '' : planBox()}<form class="box" id="infoForm">${INFO.map(([key, label, help], i) => key === 'Duration' ? `<div class="full"><b>${label}${DURATION_EN}</b>${monthBoxes(`id="i${i}"`, x.information[key] || '')}<span class="opt" style="font-size:14px">${help}</span></div>` : key === 'Category' ? `<label class="full" for="i${i}">${label}<select id="i${i}" name="${key}"><option value="">Choose…</option>${GROUPS.map(g => `<option value="${g}" ${g === x.information[key] ? 'selected' : ''}>${g}</option>`).join('')}</select><span class="opt" style="font-size:14px">${help}</span></label>` : key === 'Director names' || key === 'Components' ? `<div class="full"><b>${label}</b>${(key === 'Components' ? componentList : picker)(`id="i${i}" name="${key}"`, x.information[key])}<span class="opt" style="font-size:14px">${help}</span></div>` : `<label class="full" for="i${i}">${label}<textarea id="i${i}" name="${key}" maxlength="5000" ${key === 'Research area' ? 'rows="1"' : 'rows="4"'}>${esc(x.information[key])}</textarea>${help ? `<span class="opt" style="font-size:14px">${help}</span>` : ''}</label>`).join('')}
   ${targetBox(x)}
-  <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>`;
+  <div class="full row"><button>Save project information</button><button type="button" class="alt" data-act="infoBack">Cancel</button></div></form>${V.info.report ? planBox() : ''}`;
+}
+
+/* ---------- Work plan (Gantt chart) ---------- */
+/*
+ * Each project has one list of activities, from a first month to a last month, with how much is done.
+ * G is the plan on the screen. The team changes it here and it saves itself; Project Division only looks.
+ * This part writes both languages itself, so it is drawn again when the language changes.
+ */
+let G = null, drag = null;
+const by = (en, bn) => lang === 'bn' ? bn : en, digits = v => lang === 'bn' ? bnNum(v) : String(v);
+const SHORT_BN = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুলা', 'আগ', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+const mNo = m => +m.slice(0, 4) * 12 + +m.slice(5, 7) - 1, noM = n => Math.floor(n / 12) + '-' + String(n % 12 + 1).padStart(2, '0');
+const mShort = n => by(Object.keys(MON)[n % 12].slice(0, 3), SHORT_BN[n % 12]), mFull = m => by(`${Object.keys(MON)[m.slice(5) - 1].slice(0, 3)} ${m.slice(0, 4)}`, wordsOf(m));
+const mSpan = (a, b) => a === b ? mFull(a) : `${mFull(a)} ${by('to', 'থেকে')} ${mFull(b)}`;
+/* Where today is, in months, so that the 15th is about half a month. */
+const todayNo = () => mNo(D.today) + (+D.today.slice(8, 10) - 1) / new Date(+D.today.slice(0, 4), +D.today.slice(5, 7), 0).getDate();
+const STATES = { done: ['#7ccf4a', 'Finished', 'সম্পন্ন'], now: ['#4cc4ea', 'In progress', 'চলছে'], wait: ['#ffc02e', 'Not started on time', 'সময়মতো শুরু হয়নি'], late: ['#ff8a75', 'Late', 'বিলম্বিত'], next: ['#aebdb5', 'Later', 'পরে শুরু হবে'] };
+function stateOf(a) {
+  const now = D.today.slice(0, 7);
+  return a.done >= 100 ? 'done' : a.end < now ? 'late' : a.start > now ? 'next' : a.start < now && !a.done ? 'wait' : 'now';
+}
+/* Longer activities count for more. "due" is how much would be done today if everything went as planned. */
+function planSum(list) {
+  const today = todayNo(), long = a => mNo(a.end) - mNo(a.start) + 1, all = list.reduce((n, a) => n + long(a), 0) || 1;
+  const share = f => Math.round(list.reduce((n, a) => n + long(a) * f(a), 0) / all * 100), of = s => list.filter(a => stateOf(a) === s).length;
+  return { done: share(a => a.done / 100), due: share(a => Math.min(1, Math.max(0, (today - mNo(a.start)) / long(a)))), finished: of('done'), late: of('late'), wait: of('wait') };
+}
+const sumLine = (s, n) => `<div class="g-sum"><span><b>${digits(s.done)}%</b> ${by('done', 'সম্পন্ন')}</span><span><b>${digits(s.due)}%</b> ${by('expected by today', 'আজ পর্যন্ত হওয়ার কথা')}</span><span><b>${digits(s.finished)}/${digits(n)}</b> ${by('activities finished', 'কাজ শেষ')}</span>${s.late ? `<span class="red"><b>${digits(s.late)}</b> ${by('late', 'টি বিলম্বিত')}</span>` : ''}${s.wait ? `<span><b>${digits(s.wait)}</b> ${by('not started on time', 'টি সময়মতো শুরু হয়নি')}</span>` : ''}</div><div class="g-meter" aria-hidden="true"><i style="width:${s.done}%"></i><b style="left:${s.due}%"></b></div>`;
+const planBox = () => `<section id="plan" translate="no"><div id="gantt"></div></section>`;
+function openPlan(id) {
+  if (G?.id === id && (G.dirty || G.busy)) return;
+  const x = D.projects.find(p => p.id === id), p = x.plan;
+  G = { id, x, can: x.mine || !!D.me.admin, list: structuredClone(p?.list || []), v: p?.v || 0, by: p?.by, at: p?.at, undo: [], redo: [], view: 'all', pos: {} };
+}
+function planRange() {
+  if (G.view !== 'all') { const y = +G.view.slice(0, 4) * 12 + 6; return [y, y + 11]; }
+  const span = monthsOf(G.x.information.Duration), july = julyOf(D.today.slice(0, 7)) * 12 + 6;
+  const at = G.list.flatMap(a => [a.start, a.end, ...(oldPlan(a) || [])]).map(mNo);
+  if (!at.length) return span[0] ? [mNo(span[0]), Math.max(mNo(span[1]), mNo(span[0]) + 11)] : [july, july + 11];
+  const a = Math.min(...at, mNo(D.today)), b = Math.max(...at, mNo(D.today)) + (G.can ? 2 : 0);
+  return [a, Math.max(b, a + 11)];
+}
+/* The place of some months on the chart, in per cent, or null when they are outside the months shown. */
+function place(start, end) {
+  const [a, b] = G.range, s = Math.max(mNo(start), a), e = Math.min(mNo(end), b);
+  return s > e ? null : [(s - a) / G.n * 100, (e - s + 1) / G.n * 100];
+}
+/* The months first planned, when they have changed. On its first day an activity is still being decided. */
+const oldPlan = a => a.made && a.made < D.today && a.was.join() !== [a.start, a.end].join() ? a.was : null;
+const planName = a => a.name.trim() || by('New activity', 'নতুন কাজ');
+const planNote = a => { const s = STATES[stateOf(a)]; return `<i></i>${by(s[1], s[2])} · ${esc(mSpan(a.start, a.end))}`; };
+const missingComponents = () => (G.x.information.Components || '').split('\n').map(tidy).filter(n => n && !G.list.some(a => nameKey(a.name) === nameKey(n)));
+function drawPlan() {
+  const box = $('gantt'); if (!box || !G) return;
+  const keep = document.activeElement?.id, side = box.querySelector('.gantt')?.scrollLeft, had = !!box.firstChild, list = G.list;
+  G.range = planRange(); G.n = G.range[1] - G.range[0] + 1;
+  const [from, to] = G.range, now = todayNo(), cols = Array.from({ length: G.n }, (_, i) => from + i), line = now >= from && now < to + 1 ? `<i class="g-now" style="left:${(now - from) / G.n * 100}%"></i>` : '';
+  const years = [...new Set([...G.list.flatMap(a => [a.start, a.end]), D.today.slice(0, 7), ...monthsOf(G.x.information.Duration).filter(Boolean)].map(julyOf))], low = Math.min(...years), all = Array.from({ length: Math.max(...years) - low + 1 }, (_, i) => shortYear(low + i));
+  const heads = cols.reduce((o, n) => { const y = Math.floor(n / 12); o[y] = (o[y] || 0) + 1; return o; }, {});
+  const row = (a, i) => {
+    const s = stateOf(a), at = place(a.start, a.end), was = oldPlan(a) && place(...a.was), old = G.pos[a.id] || (at ? [at[0], 0] : null), first = `${by('First plan', 'প্রথম পরিকল্পনা')}: ${oldPlan(a) ? mSpan(...a.was) : ''}`;
+    return `<div class="g-row" style="--k:${STATES[s][0]}"><button type="button" class="g-name" id="gn-${a.id}" data-act="gPick" data-id="${a.id}" aria-expanded="${G.sel === a.id}"><span id="gt-${a.id}">${digits(i + 1)}. ${esc(planName(a))}</span><small id="gs-${a.id}">${planNote(a)}</small></button>
+    <div class="g-track">${line}${was ? `<i class="g-was" style="left:${was[0]}%;width:${was[1]}%" title="${esc(first)}"></i>` : ''}${at ? `<button type="button" class="g-bar" id="gb-${a.id}" data-act="gPick" data-id="${a.id}" aria-label="${esc(`${planName(a)}, ${mSpan(a.start, a.end)}, ${digits(a.done)}%`)}" title="${esc(mSpan(a.start, a.end))}" style="left:${old[0]}%;width:${old[1]}%"><b style="width:${a.done}%"></b><span>${digits(a.done)}%</span>${G.can ? `${mNo(a.start) >= from ? '<i class="g-side" data-side="start"></i>' : ''}${mNo(a.end) <= to ? '<i class="g-side" data-side="end"></i>' : ''}` : ''}</button>` : `<span class="g-far">${esc(mSpan(a.start, a.end))}</span>`}</div></div>${G.sel === a.id ? editor(a, i) : ''}`;
+  };
+  const comps = G.can ? missingComponents() : [];
+  box.innerHTML = `<h2>${by('Work plan (Gantt chart)', 'কর্মপরিকল্পনা (গ্যান্ট চার্ট)')}</h2>
+  ${list.length ? sumLine(planSum(list), list.length) : `<p>${G.can ? by('List the activities of your project and the months when each one should happen. You can change them at any time.', 'প্রকল্পের কাজগুলো এবং কোন মাসে কোন কাজ হবে তা যোগ করুন। যেকোনো সময় বদলানো যাবে।') : by('The project management team has not made a work plan yet.', 'প্রকল্প ব্যবস্থাপনা টিম এখনো কর্মপরিকল্পনা তৈরি করেনি।')}</p>`}
+  <div class="g-top">${G.can ? `<button type="button" data-act="gAdd">${by('Add an activity', 'কাজ যোগ করুন')}</button>${comps.length ? `<button type="button" class="alt" data-act="gComps">${by(`Add the project’s components (${comps.length})`, `প্রকল্পের কম্পোনেন্টগুলো যোগ করুন (${bnNum(comps.length)})`)}</button>` : ''}
+    <button type="button" class="alt" id="g-undo" data-act="gUndo" ${G.undo.length ? '' : 'disabled'}>${by('Undo', 'আগের অবস্থা')}</button><button type="button" class="alt" id="g-redo" data-act="gRedo" ${G.redo.length ? '' : 'disabled'}>${by('Redo', 'আবার করুন')}</button>` : ''}
+    ${list.length ? `<label for="g-view">${by('Show', 'দেখান')}<select id="g-view"><option value="all">${by('Whole plan', 'পুরো পরিকল্পনা')}</option>${all.map(y => `<option value="${y}" ${y === G.view ? 'selected' : ''}>${by(y, bnNum(y) + ' অর্থবছর')}</option>`).join('')}</select></label>` : ''}</div>
+  <p id="g-state" role="status"></p>
+  ${list.length ? `<div class="gantt ${G.can ? 'can' : ''}" tabindex="-1"><div class="g-in" style="--n:${G.n}"><div class="g-row g-head"><div class="g-name">${by('Activity', 'কাজ')}</div><div class="g-track"><div class="g-years">${Object.entries(heads).map(([y, n]) => `<span style="width:${n / G.n * 100}%">${digits(y)}</span>`).join('')}</div><div class="g-months">${cols.map(n => `<span class="${n === mNo(D.today) ? 'on' : ''}">${mShort(n)}</span>`).join('')}</div></div></div>${list.map(row).join('')}</div></div>
+  <div class="g-key">${Object.values(STATES).map(s => `<span style="--k:${s[0]}"><i></i>${by(s[1], s[2])}</span>`).join('')}<span><i class="now"></i>${by('Today', 'আজ')}</span><span><i class="line"></i>${by('Months first planned', 'প্রথমে যে মাসে পরিকল্পনা ছিল')}</span></div>
+  ${G.can ? `<p style="margin:12px 0 0">${by('Drag a bar to move it. Drag its end to make it longer or shorter. Press it to change the name, months or progress. Everything is saved by itself.', 'বার টেনে সরান। বারের প্রান্ত টেনে সময় বাড়ান বা কমান। নাম, মাস বা অগ্রগতি বদলাতে বারে চাপুন। সবকিছু নিজে থেকেই সংরক্ষিত হয়।')}</p>` : ''}` : ''}`;
+  planState();
+  if (had && side) box.querySelector('.gantt').scrollLeft = side;
+  else if (!had && list.length) { const g = box.querySelector('.gantt'), t = g.querySelector('.g-track'); g.scrollLeft = (now - from - 2) / G.n * t.clientWidth; }
+  // Every bar slides from where it was to where it is now. On the first look they grow one after the other.
+  const grow = !had; box.offsetWidth;
+  requestAnimationFrame(() => list.forEach((a, i) => { const bar = $('gb-' + a.id), at = bar && place(a.start, a.end); if (!at) return; bar.style.transitionDelay = grow ? i * 70 + 'ms' : ''; bar.style.left = at[0] + '%'; bar.style.width = at[1] + '%'; }));
+  G.pos = Object.fromEntries(list.map(a => [a.id, place(a.start, a.end)]));
+  if (had && keep && !document.activeElement?.closest('#gantt')) $(keep)?.focus({ preventScroll: true });
+}
+function editor(a, i) {
+  if (!G.can) return `<div class="g-edit"><div class="full"><b>${esc(planName(a))}</b><br>${esc(mSpan(a.start, a.end))}, ${digits(a.done)}% ${by('done', 'সম্পন্ন')}${oldPlan(a) ? `<br>${by('First plan', 'প্রথম পরিকল্পনা')}: ${esc(mSpan(...a.was))}` : ''}</div></div>`;
+  const y0 = Math.min(+a.start.slice(0, 4), +D.today.slice(0, 4)) - 5, when = (k, en, bn) => `<fieldset><legend>${by(en, bn)}</legend><select id="g-${k}-m" aria-label="${by(en + ' month', bn + ' মাস')}">${Object.keys(MON).map((m, n) => `<option value="${n}" ${n === mNo(a[k]) % 12 ? 'selected' : ''}>${by(m, MON[m])}</option>`).join('')}</select><select id="g-${k}-y" aria-label="${by(en + ' year', bn + ' বছর')}">${Array.from({ length: 21 }, (_, n) => y0 + n).map(y => `<option value="${y}" ${y === +a[k].slice(0, 4) ? 'selected' : ''}>${digits(y)}</option>`).join('')}</select></fieldset>`;
+  return `<div class="g-edit"><label class="full" for="g-name">${by('Name of the activity', 'কাজের নাম')}<input id="g-name" maxlength="200" value="${esc(a.name)}"></label>${when('start', 'Start', 'শুরু')}${when('end', 'End', 'শেষ')}
+  <label for="g-done">${by('Work done', 'কাজ সম্পন্ন')}: <output id="g-pct">${digits(a.done)}%</output><input id="g-done" type="range" min="0" max="100" step="5" value="${a.done}"></label>
+  <div class="full row"><button type="button" data-act="gPick" data-id="${a.id}">${by('Done editing', 'ঠিক আছে')}</button><button type="button" class="alt" id="g-up" data-act="gMove" data-v="-1" ${i ? '' : 'disabled'}>${by('Move up', 'উপরে নিন')}</button><button type="button" class="alt" id="g-down" data-act="gMove" data-v="1" ${i < G.list.length - 1 ? '' : 'disabled'}>${by('Move down', 'নিচে নিন')}</button><button type="button" class="link" data-act="gDrop">${by('Remove', 'মুছুন')}</button></div></div>`;
+}
+function planState() {
+  const el = $('g-state'); if (!el || !G) return;
+  const when = G.at ? `${by(day(G.at), bangla(day(G.at)))}` : '';
+  el.innerHTML = G.failed ? `<span class="red">${by('Not saved yet.', 'এখনো সংরক্ষিত হয়নি।')} ${esc(by(G.failed, bangla(G.failed)))}</span> <button type="button" class="link" data-act="gSave">${by('Try again', 'আবার চেষ্টা করুন')}</button>`
+    : G.dirty || G.busy ? by('Saving…', 'সংরক্ষণ হচ্ছে…') : G.at ? `${G.can ? by('Saved.', 'সংরক্ষিত।') + ' ' : ''}${by('Last changed', 'সর্বশেষ পরিবর্তন')}: ${when}, ${esc(G.by)}` : '';
+}
+/* Every change goes through here. Changes with the same key, such as the letters of one name, are undone together. */
+function changePlan(key, work) {
+  if (!key || key !== G.key) { G.undo.push(JSON.stringify(G.list)); G.undo = G.undo.slice(-60); G.redo = []; }
+  G.key = key; work(); touchPlan();
+}
+function touchPlan() { G.dirty = true; G.failed = ''; clearTimeout(G.timer); const g = G; G.timer = setTimeout(() => savePlan(g), 900); planState(); }
+async function savePlan(g = G) {
+  if (!g) return;
+  clearTimeout(g.timer);
+  if (g.busy) await g.busy;
+  if (!g.dirty) return;
+  g.dirty = false;
+  const send = g.list.map(a => ({ id: a.id, name: planName(a), start: a.start, end: a.end, done: a.done }));
+  g.busy = (async () => {
+    try {
+      const p = await api('savePlan', { projectId: g.id, base: g.v, list: send }), x = D?.projects.find(q => q.id === g.id);
+      Object.assign(g, { v: p.v, by: p.by, at: p.at }); if (x) x.plan = p;
+      p.list.forEach(s => { const a = g.list.find(b => b.id === s.id); if (a) Object.assign(a, { was: s.was, made: s.made }); });
+    } catch (e) {
+      if (e.code === 'conflict') { await reload(); g.dirty = false; if (G === g) { G = null; if ($('gantt')) { openPlan(g.id); $('gantt').innerHTML = ''; drawPlan(); } } toast(e.message); }
+      else { g.dirty = true; g.failed = e.message; }
+    }
+  })();
+  planState(); await g.busy; g.busy = null; planState();
+}
+/* Before leaving the page. Returns false when the plan could not be saved. */
+async function keepPlan() { if (G?.dirty || G?.busy) { await savePlan(); if (G?.failed) { toast(G.failed); return false; } } return true; }
+const picked1 = () => G.list.find(a => a.id === G.sel);
+function planInput(t) {
+  const a = picked1();
+  if (t.id === 'g-view') { G.view = t.value; return drawPlan(); }
+  if (!a || !G.can) return;
+  if (t.id === 'g-name') { changePlan('name' + a.id, () => { a.name = t.value; }); $('gt-' + a.id).textContent = `${digits(G.list.indexOf(a) + 1)}. ${planName(a)}`; return; }
+  if (t.id === 'g-done') {
+    changePlan('done' + a.id, () => { a.done = +t.value; });
+    $('g-pct').textContent = digits(a.done) + '%'; $('gs-' + a.id).innerHTML = planNote(a);
+    const bar = $('gb-' + a.id); if (bar) { bar.firstChild.style.width = a.done + '%'; bar.children[1].textContent = digits(a.done) + '%'; } return;
+  }
+  const m = t.id.match(/^g-(start|end)-[my]$/); if (!m) return;
+  changePlan('', () => {
+    a[m[1]] = $(`g-${m[1]}-y`).value + '-' + String(+$(`g-${m[1]}-m`).value + 1).padStart(2, '0');
+    if (a.end < a.start) a[m[1] === 'start' ? 'end' : 'start'] = a[m[1]];
+  });
+  drawPlan();
+}
+/* The new months when a bar, or one of its ends, is moved by some months. */
+function shifted(a, side, by) {
+  let s = mNo(a.start), e = mNo(a.end); const low = 2000 * 12, high = 2099 * 12 + 11;
+  if (side !== 'end') s = Math.min(high, Math.max(low, s + by)); if (side !== 'start') e = Math.max(low, Math.min(high, e + by));
+  if (side === 'start') s = Math.min(s, e); if (side === 'end') e = Math.max(s, e);
+  return [noM(s), noM(e)];
+}
+main.addEventListener('pointerdown', e => {
+  const bar = e.target.closest('.g-bar'); if (!bar || !G?.can || e.button) return;
+  const a = G.list.find(x => x.id === bar.dataset.id);
+  drag = { bar, a, side: e.target.dataset.side || 'both', x: e.clientX, one: bar.parentElement.clientWidth / G.n, to: null };
+  try { bar.setPointerCapture(e.pointerId); } catch {}
+});
+main.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const by = Math.round((e.clientX - drag.x) / drag.one); if (!by && !drag.to) return;
+  drag.to = shifted(drag.a, drag.side, by); drag.bar.closest('.gantt').classList.add('g-drag');
+  const at = place(...drag.to); if (at) { drag.bar.style.transitionDelay = ''; drag.bar.style.left = at[0] + '%'; drag.bar.style.width = at[1] + '%'; }
+  let tip = drag.bar.querySelector('em'); if (!tip) { tip = document.createElement('em'); drag.bar.append(tip); } tip.textContent = mSpan(...drag.to);
+});
+function drop(keep) {
+  if (!drag) return; const { a, to } = drag; drag = null; if (!to) return;
+  G.moved = Date.now(); if (keep && (to[0] !== a.start || to[1] !== a.end)) { G.pos[a.id] = place(...to); changePlan('', () => { [a.start, a.end] = to; }); }
+  drawPlan();
+}
+main.addEventListener('pointerup', () => drop(true)); main.addEventListener('pointercancel', () => drop(false));
+main.addEventListener('keydown', e => {
+  const bar = e.target.closest('.g-bar'), way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!bar || !way || !G.can) return;
+  e.preventDefault(); const a = G.list.find(x => x.id === bar.dataset.id);
+  changePlan('key' + a.id, () => { [a.start, a.end] = shifted(a, e.shiftKey ? 'end' : 'both', way); }); drawPlan(); $('gb-' + a.id)?.focus({ preventScroll: true });
+});
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function stepPlan(from, to) { if (!G[from].length) return; G[to].push(JSON.stringify(G.list)); const was = G.list; G.list = JSON.parse(G[from].pop()); G.list.forEach(a => { const b = was.find(b => b.id === a.id); if (b?.made) Object.assign(a, { was: b.was, made: b.made }); }); G.key = ''; if (!picked1()) G.sel = null; touchPlan(); drawPlan(); }
+function planPage() {
+  const x = D.projects.find(p => p.id === V.plan);
+  return `<p><button class="link" data-act="planBack">Back</button></p><h1 class="long" translate="no">${esc(x.name)}</h1>${planBox()}`;
+}
+/* For Project Division: every project's plan at a glance, the ones that need attention first. */
+function plansPage() {
+  const list = D.projects.filter(p => p.active).map(x => ({ x, n: x.plan?.list.length || 0, s: planSum(x.plan?.list || []) })), have = list.filter(p => p.n);
+  const need = p => p.n ? p.s.late * 1000 + p.s.wait * 100 + Math.max(0, p.s.due - p.s.done) : -1;
+  list.sort((a, b) => need(b) - need(a) || a.x.name.localeCompare(b.x.name));
+  return `<div id="plans" translate="no"><h1>${by('Work plans', 'কর্মপরিকল্পনা')}</h1><p class="mute">${by(`${have.length} of ${list.length} projects have made a work plan. The project management teams keep them up to date. Plans that need attention come first.`, `${bnNum(list.length)}টির মধ্যে ${bnNum(have.length)}টি প্রকল্প কর্মপরিকল্পনা তৈরি করেছে। প্রকল্প ব্যবস্থাপনা টিম এগুলো হালনাগাদ করে। যেগুলোতে নজর দেওয়া দরকার সেগুলো আগে আছে।`)}</p>
+  <div class="list">${list.map(({ x, n, s }) => `<div class="item"><div class="pic">${tile(x.name)}<div><h3>${esc(x.name)}</h3><small>${n ? `${by('Last changed', 'সর্বশেষ পরিবর্তন')}: ${by(day(x.plan.at), bangla(day(x.plan.at)))}` : by('No work plan yet', 'এখনো কর্মপরিকল্পনা নেই')}</small></div></div>
+    <div>${n ? `<b>${digits(s.done)}% ${by('done', 'সম্পন্ন')}</b><small>${by(`Expected by today: ${s.due}%`, `আজ পর্যন্ত হওয়ার কথা: ${bnNum(s.due)}%`)}</small><div class="g-meter" style="margin:8px 0 4px"><i style="width:${s.done}%"></i><b style="left:${s.due}%"></b></div>${s.late ? `<small class="red">${by(`${s.late} late`, `${bnNum(s.late)}টি কাজ বিলম্বিত`)}</small>` : ''}${s.wait ? `<small>${by(`${s.wait} not started on time`, `${bnNum(s.wait)}টি কাজ সময়মতো শুরু হয়নি`)}</small>` : ''}` : ''}</div>
+    ${n || x.mine || D.me.admin ? `<button class="alt" data-act="plan" data-id="${esc(x.id)}">${by('Open', 'খুলুন')}</button>` : '<span></span>'}</div>`).join('')}</div></div>`;
 }
 
 /* ---------- Ministry reports ---------- */
@@ -870,6 +1077,7 @@ function minePage() {
   const of = (list, x) => list.filter(t => t.x === x);
   return `<h1>${ready ? `${ready} report${ready > 1 ? 's' : ''} to send` : 'You are up to date'}</h1><p class="mute">${mine.length} project${mine.length > 1 ? 's' : ''} assigned to you</p>
   ${mine.map(x => `<section aria-label="${esc(x.name)}"><div class="banner"><div><h2 class="long">${esc(x.name)}</h2><p class="mute">${x.budget ? 'Approved budget ' + esc(lakh(x.budget)) : 'No budget entered'}</p></div>${scene(theme(x.name))}</div>
+  <p><button class="alt" data-act="plan" data-id="${esc(x.id)}">Work plan (Gantt chart)</button></p>
   ${infoLeft(x) ? `<p>Enter the project information once, and you will not need to type it in every report.</p><p><button data-act="info" data-id="${esc(x.id)}">${infoLeft(x) < INFO.length ? 'Complete' : 'Add'} project information</button></p>` : `<p><button class="link" data-act="info" data-id="${esc(x.id)}">View or change project information</button></p>`}
   <h3>To send</h3><div class="list">${of(todo, x).map(line).join('') || '<p>Nothing is waiting.</p>'}</div>
   <h3>Sent</h3><div class="list">${of(done, x).map(line).join('') || '<p>Reports you submit will appear here.</p>'}</div></section>`).join('')}`;
@@ -1324,7 +1532,20 @@ const acts = {
     R = null; V.info = { id: b.dataset.id, report }; store.set('open', null); draw(); scrollTo(0, 0);
   },
   addTarget: () => { const body = document.querySelector('#targets tbody'); body.insertAdjacentHTML('beforeend', targetRow('', '', {}, true)); body.lastElementChild.querySelector('input').focus(); },
-  infoBack: async () => { const r = V.info.report; V.info = null; if (r) return openReport(...r); draw(); scrollTo(0, 0); },
+  plan: async b => { V.plan = b.dataset.id; draw(); scrollTo(0, 0); },
+  planBack: async () => { if (!await keepPlan()) return; V.plan = null; draw(); scrollTo(0, 0); },
+  gPick: b => { if (Date.now() - (G.moved || 0) < 300) return; G.sel = G.sel === b.dataset.id ? null : b.dataset.id; G.key = ''; drawPlan(); },
+  gAdd: () => {
+    const now = mNo(D.today), a = { id: newId(), name: by('New activity', 'নতুন কাজ'), start: noM(now), end: noM(now + 2), done: 0 };
+    if (G.list.length >= 80) return toast('A work plan can have up to 80 activities.');
+    changePlan('', () => { G.list.push(a); G.sel = a.id; G.view = 'all'; }); drawPlan(); $('g-name').focus(); $('g-name').select();
+  },
+  gComps: () => { const span = monthsOf(G.x.information.Duration), y = julyOf(D.today.slice(0, 7)); changePlan('', () => missingComponents().slice(0, 80 - G.list.length).forEach(name => G.list.push({ id: newId(), name: name.slice(0, 200), start: span[0] || y + '-07', end: span[1] || y + 1 + '-06', done: 0 }))); drawPlan(); },
+  gUndo: () => stepPlan('undo', 'redo'), gRedo: () => stepPlan('redo', 'undo'),
+  gMove: b => { const i = G.list.findIndex(a => a.id === G.sel); changePlan('', () => { const [a] = G.list.splice(i, 1); G.list.splice(i + +b.dataset.v, 0, a); }); drawPlan(); },
+  gDrop: () => { changePlan('', () => { G.list = G.list.filter(a => a.id !== G.sel); G.sel = null; }); drawPlan(); toast('Removed. Press Undo to bring it back.'); },
+  gSave: () => savePlan(),
+  infoBack: async () => { if (!await keepPlan()) return; const r = V.info.report; V.info = null; if (r) return openReport(...r); draw(); scrollTo(0, 0); },
   slide: b => { $('reel').dataset.held = 1; slide(+b.dataset.v); },
   read: b => { V.read = b.dataset.id; V.sure = false; draw(); scrollTo(0, 0); },
   readBack: () => { V.read = null; draw(); scrollTo(0, 0); },
@@ -1402,6 +1623,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { const b = 
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) busy(b, () => acts[b.dataset.act](b)); });
 main.addEventListener('input', e => {
   if (e.target.matches('.person input')) return picked(e.target.closest('.picker'));
+  if (e.target.closest('#gantt')) return planInput(e.target);
   const t = e.target, id = t.dataset.q; if (t.form?.id === 'budgetForm') budgetChanged(); if (!id) return;
   if (t.dataset.r) { const q = R.questions.find(x => x.id === id); rowsOf(q)[t.dataset.r][t.dataset.c] = t.value; retotal(q); }
   else { R.answers[id] = t.value; if (id === 'directors' && $('f-reporter-q')) redraw(R.questions.find(q => q.id === 'reporter')); R.questions.forEach(q => { if (q.showIf?.id === id) $('f-' + q.id + '-q').hidden = !shown(q); }); }
@@ -1410,6 +1632,7 @@ main.addEventListener('input', e => {
 });
 main.addEventListener('change', e => {
   const t = e.target;
+  if (t.closest('#gantt')) { if (t.id === 'g-done') drawPlan(); return; }
   if (t.matches('.cal select')) { calendar(t.closest('.month'), +t.value); return; }
   if (t.id === 'byear') {
     if (budgetBoxes().some(b => plain(b.value) !== plain(b.defaultValue)) || revisedBoxes().length) { t.value = V.budgetYear; return toast('Save the budgets of this year first.'); }
@@ -1461,14 +1684,15 @@ main.addEventListener('submit', e => {
       if (!from !== !to) throw new Error('Choose both the start and the end month of the action research.');
       if (from > to) throw new Error('The end month cannot be before the start month.');
       o['Yearly targets'] = typedTargets();
+      if (!await keepPlan()) return;
       await api('saveInformation', { projectId: V.info.id, information: o }); await reload();
       await acts.infoBack(); return toast('Saved. Every new report will use this.');
     }
     V.edit = null; await reload(); draw(); toast('Saved.');
   });
 });
-addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave()) return; await leave(); const had = R; R = null; V.edit = V.info = V.story = V.read = null; store.set('open', null); if (had) await reload(); draw(); toTop(); }));
-addEventListener('beforeunload', e => { if (!demo && (dirty || (R && uploading()))) e.preventDefault(); });
+addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave() || !await keepPlan()) return; await leave(); const had = R; R = null; V.edit = V.info = V.plan = V.story = V.read = null; store.set('open', null); if (had) await reload(); draw(); toTop(); }));
+addEventListener('beforeunload', e => { if (!demo && (dirty || G?.dirty || G?.busy || (R && uploading()))) e.preventDefault(); });
 
 /* ---------- Bangla ---------- */
 /* The page is written in English. In Bangla, every piece of its own text is swapped here as it appears; what people typed is left alone. */
@@ -1501,7 +1725,7 @@ const BN = {
   'This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.': 'এটি কোনো সরকারি ওয়েবসাইট নয়। বার্ড, কুমিল্লার চলমান প্রায়োগিক গবেষণার অগ্রগতি প্রতিবেদন সংগ্রহের একটি ওয়েব পোর্টাল।',
   'Green': 'সবুজ', 'Light': 'উজ্জ্বল', 'Dark': 'গাঢ়', 'Colours': 'রং', 'Pages': 'পাতা', 'Loading…': 'লোড হচ্ছে…', 'Loading your reports…': 'আপনার প্রতিবেদন লোড হচ্ছে…', 'Loading sign-in…': 'সাইন ইন লোড হচ্ছে…', 'Signing you in…': 'সাইন ইন হচ্ছে…',
   'Send your project reports in one place': 'এক জায়গা থেকেই প্রকল্পের প্রতিবেদন পাঠান', 'Sign in with the Google email the Project Division has approved for you.': 'প্রকল্প বিভাগ আপনার যে গুগল ইমেইল অনুমোদন করেছে, সেটি দিয়ে সাইন ইন করুন।', 'The portal did not open': 'পোর্টাল খোলা যায়নি', 'Try again': 'আবার চেষ্টা করুন',
-  'Home': 'হোম', 'All reports': 'সব প্রতিবেদন', 'My projects': 'আমার প্রকল্প', 'Highlights': 'উল্লেখযোগ্য খবর', 'Admin panel': 'অ্যাডমিন প্যানেল', 'Help': 'সাহায্য', 'Sign out': 'সাইন আউট', 'Approved budgets': 'অনুমোদিত বাজেট', 'Projects': 'প্রকল্প', 'People': 'ব্যবহারকারী', 'Portal setup': 'পোর্টাল সেটআপ',
+  'Home': 'হোম', 'Work plans': 'কর্মপরিকল্পনা', 'Work plan (Gantt chart)': 'কর্মপরিকল্পনা (গ্যান্ট চার্ট)', 'A work plan can have up to 80 activities.': 'একটি কর্মপরিকল্পনায় সর্বোচ্চ ৮০টি কাজ রাখা যায়।', 'Removed. Press Undo to bring it back.': 'মুছে ফেলা হয়েছে। ফিরিয়ে আনতে “আগের অবস্থা” চাপুন।', 'One of the activities is not valid. Reload the page and try again.': 'একটি কাজের তথ্য সঠিক নয়। পাতাটি আবার খুলে চেষ্টা করুন।', 'This work plan is too long to save. Shorten the names of the activities.': 'কর্মপরিকল্পনাটি সংরক্ষণের জন্য বেশি বড়। কাজের নামগুলো ছোট করুন।', 'Someone else changed this work plan. Their version is shown now, so please make your last change again.': 'অন্য কেউ এই কর্মপরিকল্পনা বদলেছেন। এখন তাঁর সংস্করণটি দেখানো হচ্ছে, তাই আপনার শেষ পরিবর্তনটি আবার করুন।', 'All reports': 'সব প্রতিবেদন', 'My projects': 'আমার প্রকল্প', 'Highlights': 'উল্লেখযোগ্য খবর', 'Admin panel': 'অ্যাডমিন প্যানেল', 'Help': 'সাহায্য', 'Sign out': 'সাইন আউট', 'Approved budgets': 'অনুমোদিত বাজেট', 'Projects': 'প্রকল্প', 'People': 'ব্যবহারকারী', 'Portal setup': 'পোর্টাল সেটআপ',
   'Welcome': 'স্বাগতম', 'You are up to date': 'সব প্রতিবেদন পাঠানো হয়েছে', 'See all reports': 'সব প্রতিবেদন দেখুন', 'Go to my projects': 'আমার প্রকল্পে যান', 'Active projects': 'চলমান প্রকল্প', 'Your projects': 'আপনার প্রকল্প', 'Approved budget, lakh taka': 'অনুমোদিত বাজেট, লক্ষ টাকা', 'Reports to send now': 'এখন পাঠাতে হবে', 'Reports received': 'প্রাপ্ত প্রতিবেদন',
   'Choose what to show': 'কোনটি দেখাবেন বেছে নিন', 'Previous': 'আগেরটি', 'Next': 'পরেরটি', 'Send a story': 'লেখা পাঠান', 'See all highlights': 'সব খবর দেখুন', 'No highlights yet': 'এখনো কোনো খবর নেই', 'Send a success story, a case study or an important update from your project. It appears here after Project Division chooses it.': 'আপনার প্রকল্পের সাফল্যের গল্প, কেস স্টাডি বা গুরুত্বপূর্ণ খবর পাঠান। প্রকল্প বিভাগ বেছে নিলে এখানে দেখা যাবে।',
   'Recently received reports': 'সম্প্রতি প্রাপ্ত প্রতিবেদন', 'Read more': 'বিস্তারিত পড়ুন', 'Success story': 'সাফল্যের গল্প', 'Case study': 'কেস স্টাডি', 'Update': 'হালনাগাদ খবর', 'Success stories, case studies and important updates from the projects.': 'প্রকল্পসমূহের সাফল্যের গল্প, কেস স্টাডি ও গুরুত্বপূর্ণ খবর।', 'Waiting for your choice': 'আপনার সিদ্ধান্তের অপেক্ষায়', 'Your stories that are not shown yet': 'আপনার যেসব লেখা এখনো দেখানো হচ্ছে না', 'Open': 'খুলুন',
@@ -1596,12 +1820,12 @@ function setLang() {
 const TITLE = document.title;
 new MutationObserver(list => { if (lang === 'bn') for (const m of list) if (m.type === 'childList') m.addedNodes.forEach(translate); else translate(m.target); })
   .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-$('lang').onclick = () => { lang = lang === 'bn' ? 'en' : 'bn'; kept.set('lang', lang); setLang(); };
+$('lang').onclick = () => { lang = lang === 'bn' ? 'en' : 'bn'; kept.set('lang', lang); setLang(); if ($('gantt')) drawPlan(); else if ($('plans')) draw(); };
 setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261229120133';
+const BUILD = '20261229120948';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
@@ -1611,7 +1835,7 @@ async function newest(always) {
   // The address holds the version already asked for, so the page never reloads twice for the same one.
   if (!build || build <= BUILD || new URLSearchParams(location.search).get('v') === build) return;
   const go = () => { location.replace(location.pathname + '?v=' + build + location.hash); return new Promise(() => {}); };
-  const typing = R?.canEdit || V.edit || V.info || V.story || $('budgetForm') || $('setupForm') || $('msheet') || $('rnote');
+  const typing = R?.canEdit || V.edit || V.info || V.plan || V.story || $('budgetForm') || $('setupForm') || $('msheet') || $('rnote');
   if (!typing && !dirty && !uploading()) return go();
   $('fresh').innerHTML = R?.canEdit ? '<span>The portal has been updated.</span><button>Save my draft and update</button>' : '<span>The portal has been updated. Save your changes here first.</span><button>Update now</button>'; $('fresh').hidden = false;
   $('fresh').querySelector('button').onclick = e => busy(e.target, async () => { if (!canLeave()) return; await leave(); await go(); });
@@ -1620,7 +1844,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) newe
 setInterval(() => { if (!document.hidden) newest(); }, 180000);
 
 /* ---------- Sign in ---------- */
-function signOut(message) { token = null; D = R = null; U = []; dirty = false; clearTimeout(saveTimer); store.set('token', null); store.set('open', null); store.set('unsaved', null); window.google?.accounts?.id.disableAutoSelect(); signInPage(message); }
+function signOut(message) { token = null; D = R = G = null; U = []; V.info = V.plan = null; dirty = false; clearTimeout(saveTimer); store.set('token', null); store.set('open', null); store.set('unsaved', null); window.google?.accounts?.id.disableAutoSelect(); signInPage(message); }
 async function signInPage(message) {
   $('nav').innerHTML = $('who').innerHTML = '';
   document.body.classList.add('welcome');
