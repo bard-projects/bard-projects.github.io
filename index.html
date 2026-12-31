@@ -469,7 +469,7 @@ function closeMenus(but) { document.querySelectorAll('details.wa[open]').forEach
 function whatsapp(x, p) {
   const list = (x.contacts || []).filter(c => c.mobile);
   const mail = x.directors.length ? `<p>Email</p><button data-act="remindOne" data-id="${esc(x.id)}" data-p="${p.id}">${MAIL}<span><span>Email the whole team</span><small translate="no">${x.directors.map(esc).join('<br>')}</small></span></button>` : '';
-  const chat = list.length ? list.map(c => `<button data-act="whatsapp" data-id="${esc(x.id)}" data-p="${p.id}" data-to="${c.mobile}">${BUBBLE}<span translate="no">${esc(c.name)}</span></button>`).join('')
+  const chat = list.length ? list.map(c => `<button data-act="whatsapp" data-id="${esc(x.id)}" data-p="${p.id}" data-to="${c.mobile}">${BUBBLE}<span translate="no"><span>${esc(c.name)}</span>${c.english ? `<small>${esc(c.english)}</small>` : ''}</span></button>`).join('')
     : x.contacts?.length ? '<small>No mobile number in the Faculty tab for this team, so no WhatsApp reminder.</small>' : `<small>To send a WhatsApp reminder, first choose the project director.</small><button data-act="info" data-id="${esc(x.id)}">Choose the director</button>`;
   return `<details class="wa"><summary>Send reminder</summary><div class="menu"><p>WhatsApp</p>${chat}${mail}</div></details>`;
 }
@@ -1265,7 +1265,7 @@ function facultyBox() {
   if (!list.length) return '';
   const row = f => {
     const gmail = /@(gmail|googlemail)\.com$/.test(f.email || ''), blocked = known.has(mailbox(f.email));
-    return `<label><input type="checkbox" name="faculty" value="${esc(`${f.name} <${f.email}>`)}" ${gmail && !blocked ? '' : 'disabled'}><span><span translate="no">${esc(f.name)}</span><small class="mute" style="display:block">${blocked ? 'Blocked on the People page' : gmail ? esc(f.email) : 'Not available yet, no Gmail in the Faculty tab'}</small></span></label>`;
+    return `<label><input type="checkbox" name="faculty" value="${esc(`${f.name} <${f.email}>`)}" ${gmail && !blocked ? '' : 'disabled'}><span><span translate="no">${esc(f.name)}${f.english ? ` (${esc(f.english)})` : ''}</span><small class="mute" style="display:block">${blocked ? 'Blocked on the People page' : gmail ? esc(f.email) : 'Not available yet, no Gmail in the Faculty tab'}</small></span></label>`;
   };
   return `<div class="full"><b>Add from the faculty list</b><p class="opt" style="font-size:14px;margin:0">Tick a name to add that person. They can sign in as soon as you save, and see only the projects they are ticked for.</p>
   ${[...new Set(list.map(f => f.group))].map(g => `<p style="margin:12px 0 0;font-weight:600" ${g ? 'translate="no"' : ''}>${esc(g || 'Other')}</p><div class="checks">${list.filter(f => f.group === g).map(row).join('')}</div>`).join('')}</div>`;
@@ -1279,7 +1279,7 @@ function projectsPage() {
   <label for="pfrom">First month to report<input id="pfrom" name="from" type="month" required pattern="\\d{4}-\\d{2}" placeholder="2027-01" value="${esc(e.from)}"></label>
   <label for="pbudget">Approved budget ${D.year} (lakh taka)<input id="pbudget" name="budget" inputmode="decimal" value="${esc(e.budget)}"></label>
   <label for="pactive">Status<select id="pactive" name="active"><option value="1">Active</option><option value="0" ${e.active ? '' : 'selected'}>Closed, no more reports</option></select></label>
-  <div class="full"><b>Project management team for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
+  <div class="full"><b>Project management team for this project</b><p class="opt" style="font-size:14px;margin:0">Everyone ticked can fill in and submit its reports. The same person can be on several projects.</p><div class="checks">${D.people.filter(p => p.access).sort((a, b) => inTeam(e, b) - inTeam(e, a)).map(p => `<label><input type="checkbox" name="directors" value="${esc(p.email)}" ${inTeam(e, p) ? 'checked' : ''}><span>${esc(p.name || p.email)}${p.english ? ` (${esc(p.english)})` : ''}${p.name ? `<small class="mute" style="display:block">${esc(p.email)}</small>` : ''}</span></label>`).join('')}</div></div>
   ${facultyBox()}
   <label class="full" for="pnew">Add someone who is not in the faculty list<textarea id="pnew" name="newEmails" placeholder="name1@gmail.com, name2@gmail.com" autocapitalize="none" spellcheck="false"></textarea><span class="opt" style="font-size:14px">Add as many as you need, with a comma or new line between them. Each one can sign in as soon as you save. To include a name, write Name &lt;email&gt;.</span></label>
   <div class="full row"><button>Save project</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
@@ -1294,13 +1294,13 @@ function projectRow(id) {
 function peoplePage() {
   const e = V.edit === 'new' ? { email: '', name: '', role: 'Project Management Team', access: true } : D.people.find(p => p.email === V.edit);
   return `<div class="top"><div><h1>People</h1><p class="mute" style="margin:0">Only these Google emails can sign in.</p></div>${e ? '' : '<button data-act="edit" data-v="new">Approve an email</button>'}</div>
-  ${e ? `<form class="box" id="personForm">${e.email ? '' : `<label class="full" for="ufaculty">Choose from the faculty list<select id="ufaculty"><option value="">Someone not in this list…</option>${D.faculty.filter(f => /@(gmail|googlemail)\.com$/.test(f.email || '') && !D.people.some(p => mailbox(p.email) === mailbox(f.email))).map(f => `<option value="${esc(f.email)}" data-name="${esc(f.name)}" translate="no">${esc(f.name)}</option>`).join('')}</select></label>`}<label for="uemail">Google email<input id="uemail" name="email" type="email" required value="${esc(e.email)}" ${e.email ? 'readonly' : ''}></label>
+  ${e ? `<form class="box" id="personForm">${e.email ? '' : `<label class="full" for="ufaculty">Choose from the faculty list<select id="ufaculty"><option value="">Someone not in this list…</option>${D.faculty.filter(f => /@(gmail|googlemail)\.com$/.test(f.email || '') && !D.people.some(p => mailbox(p.email) === mailbox(f.email))).map(f => `<option value="${esc(f.email)}" data-name="${esc(f.name)}" translate="no">${esc(f.name)}${f.english ? ` (${esc(f.english)})` : ''}</option>`).join('')}</select></label>`}<label for="uemail">Google email<input id="uemail" name="email" type="email" required value="${esc(e.email)}" ${e.email ? 'readonly' : ''}></label>
   <label for="uname">Name<input id="uname" name="name" value="${esc(e.name)}"></label>
   <label for="urole">Role<select id="urole" name="role"><option value="Project Management Team">Project Management Team (assigned projects only)</option><option value="Project Division" ${e.role === 'Project Division' ? 'selected' : ''}>Project Division (all projects)</option></select></label>
   <label for="uaccess">Access<select id="uaccess" name="access"><option value="1">Can sign in</option><option value="0" ${e.access ? '' : 'selected'}>Blocked</option></select></label>
   <div class="full"><b>Projects of this person</b><p class="opt" style="font-size:14px;margin:0">Choose each project whose reports this person can fill in and submit.</p><div class="picker" id="uprojects"><div>${(l => l.length ? l : [{ id: '' }])(D.projects.filter(x => e.email && inTeam(x, e))).map(x => projectRow(x.id)).join('')}</div><button type="button" class="link" data-act="projectAdd">Add another project</button></div></div>
   <div class="full row"><button>Save person</button><button type="button" class="alt" data-act="edit" data-v="">Cancel</button></div></form>` : ''}
-  <div class="list">${D.people.map(p => `<div class="item"><div><h3 translate="no">${esc(p.name || p.email)}</h3><small>${esc(p.email)}</small></div><div>${p.access ? esc(p.role) : '<span class="red">Blocked</span>'}<small>${D.projects.filter(x => inTeam(x, p)).map(x => esc(x.name)).join(', ')}</small></div><button class="alt" data-act="edit" data-v="${esc(p.email)}">Edit</button></div>`).join('')}</div>`;
+  <div class="list">${D.people.map(p => `<div class="item"><div><h3 translate="no">${esc(p.name || p.email)}</h3><small translate="no">${p.english ? esc(p.english) + '<br>' : ''}${esc(p.email)}</small></div><div>${p.access ? esc(p.role) : '<span class="red">Blocked</span>'}<small>${D.projects.filter(x => inTeam(x, p)).map(x => esc(x.name)).join(', ')}</small></div><button class="alt" data-act="edit" data-v="${esc(p.email)}">Edit</button></div>`).join('')}</div>`;
 }
 
 function setupPage() {
@@ -1777,7 +1777,7 @@ const acts = {
   out: async () => { if (!canLeave()) return; await leave(); signOut(); },
   whatsapp: b => {
     closeMenus();
-    const x = D.projects.find(x => x.id === b.dataset.id), name = x.contacts.find(c => c.mobile === b.dataset.to).name;
+    const x = D.projects.find(x => x.id === b.dataset.id), c = x.contacts.find(c => c.mobile === b.dataset.to), name = c.english || c.name;
     open(`https://wa.me/${b.dataset.to}?text=${encodeURIComponent(reminder(x, period(V.type, b.dataset.p), name))}`, '_blank', 'noopener');
   },
   remindOne: async b => {
@@ -2051,7 +2051,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261231054914';
+const BUILD = '20261231112605';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
