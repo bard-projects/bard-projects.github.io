@@ -122,6 +122,15 @@ button.g-bar{position:absolute;top:11px;height:34px;min-height:0;padding:0;borde
 .fold{background:var(--soft);color:var(--ink);border-radius:14px;margin-bottom:12px;border-left:8px solid var(--c,var(--fill))}.fold summary{cursor:pointer;font-weight:700;font-size:19px;padding:14px 18px}.fold>div{padding:4px 18px 14px}
 .parts{margin:0 0 12px}.parts>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:10px 0;border-top:1px solid var(--line)}.parts dt{font-weight:800}.parts dd{margin:0;max-width:72ch}
 html:not([lang=bn]) .only-bn,html[lang=bn] .only-en,.contact:empty{display:none}
+/* Help messages */
+#dock{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:4;display:flex;gap:10px;align-items:center}body:has(.bar) #dock{bottom:104px}
+#dock a{display:flex;gap:8px;align-items:center;justify-content:center;min-height:52px;min-width:52px;padding:8px 18px;border-radius:99px;text-decoration:none;font-weight:700;background:#ffc02e;color:#13261d;box-shadow:0 4px 18px #0006;position:relative}#dock a.film{background:#fff;color:#10291f}#dock svg{width:24px;height:24px;flex:none}
+.count{background:#c2321a;color:#fff;border-radius:99px;min-width:26px;padding:1px 8px;text-align:center;font-size:15px;font-weight:700}
+.talk{max-width:860px;margin-inline:auto;padding:0;overflow:hidden;display:flex;flex-direction:column}#talk{height:clamp(220px,46vh,560px);height:clamp(220px,46dvh,560px);overflow-y:auto;overscroll-behavior:contain;padding:18px;display:flex;flex-direction:column;gap:12px}#talk>:first-child{margin-top:auto}
+.msg{max-width:min(85%,620px);align-self:flex-start;background:var(--soft);border-radius:18px 18px 18px 5px;padding:10px 16px}.msg.me{align-self:flex-end;background:#cfeed8;color:#10291f;--mute:#3f594c;border-radius:18px 18px 5px 18px}.msg b{font-size:15px}.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:none}.msg small{color:var(--mute);font-size:14px}
+.talk-more{max-width:860px;margin-inline:auto}#askForm{border-top:1px solid var(--line);padding:14px 18px 18px;display:grid;gap:10px}#askForm label{font-weight:600}#askForm textarea{min-height:84px;max-height:40vh}
+[data-look=dark] .msg.me{background:#1f4a39;color:#eaf3ee;--mute:#b4d3c5}
+@media(max-width:700px){#dock .film span{display:none}#dock .film{padding:8px}body:has(.bar) #dock{bottom:150px}body:has(.bar) #dock .say{display:none}body:has(.bar) #dock a{padding:8px}footer{padding-bottom:88px}.talk{margin-inline:-6px}#askForm button{width:100%}}
 /* Settings for the look and the language */
 header .brand{margin-right:auto}header nav{order:3;width:100%;margin-left:-8px}.story .link{padding-left:0}#prefs{display:flex;gap:8px;align-items:center}#prefs button,#prefs select{min-height:40px;border-radius:99px;font-size:15px;font-weight:600;padding:6px 14px;background-color:var(--soft);color:var(--ink);border:0;width:auto}
 #prefs select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")!important}
@@ -142,7 +151,7 @@ body.welcome main{padding:0;position:relative;display:flex;flex-direction:column
 @media(prefers-reduced-motion:no-preference){.scene .spin{animation:spin 9s linear infinite}.scene .bob{animation:bob 4s ease-in-out infinite}.scene .drift{animation:drift 40s ease-in-out infinite alternate}@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(-5px)}}@keyframes drift{to{transform:translateX(90px)}}}
 @media(max-width:900px){.stack,.stack tbody,.stack tfoot{display:block}.stack thead,.stack td.n,.stack td:empty{display:none!important}.stack tr{display:block;padding:12px 0;border-top:2px solid var(--line)}.stack td{display:block;border:0;width:auto!important}.stack td[data-l]::before{content:attr(data-l);display:block;font-size:15px;font-weight:400;color:var(--mute)}td.num input{text-align:left}.stack td.sum{padding:4px}}
 @media(max-width:700px){.item>div:has(>.wa){position:relative}.wa{position:static}.banner{grid-template-columns:minmax(0,1fr);min-height:0}.banner>svg{order:-1;height:170px;min-height:0}.banner>div{padding-block:18px}.bar{padding:10px 14px}.bar span{width:100%;font-size:15px}.bar button{flex:1;padding-inline:8px;font-size:16px}.item{grid-template-columns:minmax(0,1fr) auto}.item>:first-child{grid-column:1/-1}.sub{border-radius:20px}.welcome .hello{grid-template-columns:minmax(0,1fr);gap:16px}header nav{order:3;width:100%}.pic svg{width:56px;height:56px}}
-@media print{:root,body{--bg:#fff;--ink:#000;--mute:#333;background:#fff;color:#000}header,footer,.bar,button,#demo,svg{display:none!important}.banner{background:none;color:#000;display:block;min-height:0}section{padding:0}}
+@media print{:root,body{--bg:#fff;--ink:#000;--mute:#333;background:#fff;color:#000}header,footer,.bar,button,#demo,#dock,svg{display:none!important}.banner{background:none;color:#000;display:block;min-height:0}section{padding:0}}
 </style>
 </head>
 <body>
@@ -151,6 +160,7 @@ body.welcome main{padding:0;position:relative;display:flex;flex-direction:column
 <header><div class="brand"><img src="logo.png" alt="BARD logo" width="58" height="58"><span><strong>Project Division, BARD</strong><span id="brand">Project reporting portal</span></span></div><nav id="nav" aria-label="Pages"></nav><div id="who"></div><div id="prefs"><select id="look" aria-label="Colours"><option value="">Green</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="lang" translate="no" lang="bn">বাংলা</button></div></header>
 <main id="main" tabindex="-1"><p>Loading…</p></main>
 <footer><span><b>Project Division</b>, Bangladesh Academy for Rural Development (BARD)</span><span>Kotbari, Cumilla, Bangladesh</span><p id="notice">This website is not an official government website, but a web portal for collecting progress reports of ongoing action research of BARD, Cumilla.</p></footer>
+<div id="dock" hidden></div>
 <div id="toast" role="status" hidden></div>
 <script>
 /* Paste your Apps Script web app address between the quotes. It ends in /exec */
@@ -314,7 +324,7 @@ function homePage() {
   const stories = shownStories(), all = division(), mine = D.projects.filter(p => p.mine && p.active), live = D.projects.filter(p => p.active), sent = D.reports.filter(received);
   const last = D.periods.Monthly[1], need = live.filter(x => mustReport(x, last)), got = need.filter(x => received(reportOf(x, 'Monthly', last)));
   const open = mine.flatMap(x => TYPES.flatMap(t => D.periods[t].filter(p => mustReport(x, p) && !received(reportOf(x, t, p)) && (D.today >= p.end || reportOf(x, t, p)?.status === 'Returned'))));
-  const waiting = all ? D.stories.filter(s => s.status === 'Waiting').length : 0;
+  const waiting = all ? D.stories.filter(s => s.status === 'Waiting').length : 0, asks = unreadTalks().length;
   const lines = [all && need.length ? `${got.length} of ${need.length} reports received for ${last.label}.` : '', mine.length ? (open.length ? `${open.length} report${open.length > 1 ? 's' : ''} to send` : 'You are up to date') : ''].filter(Boolean);
   const figures = [[live.length, all ? 'Active projects' : 'Your projects'], ...(all ? [[(+total(live.map(p => p.budget)) || 0).toLocaleString('en-IN'), 'Approved budget, lakh taka']] : [[open.length, 'Reports to send now']]), [sent.length, 'Reports received'], [stories.length, 'Success stories']];
   const recent = [...sent].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 5);
@@ -322,6 +332,7 @@ function homePage() {
     <div class="row" style="margin-top:18px">${all ? '<a class="btn" href="#board">See all reports</a>' : ''}${mine.length ? `<a class="btn ${all ? 'alt' : ''}" href="#mine">Go to my projects</a>` : ''}</div></div>${scene('boat')}</div>
   <div class="figures">${figures.map(([n, t], i) => `<div style="--c:${HUES[i]}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
   ${all ? '<section id="money" translate="no"></section>' : ''}
+  ${asks ? `<div class="hint"><p>${all ? asks === 1 ? '1 question from a project team is waiting for an answer.' : asks + ' questions from project teams are waiting for an answer.' : 'Project Division has answered your question.'}</p><a class="btn" href="#messages">Open the messages</a></div>` : ''}
   ${waiting ? `<div class="hint"><p>${waiting === 1 ? '1 story is' : waiting + ' stories are'} waiting for you to choose.</p><a class="btn" href="#stories">Choose what to show</a></div>` : ''}
   <div class="top"><h2 class="big2">Success stories and case studies</h2><div class="row">${stories.length > 1 ? '<button class="alt arrow" data-act="slide" data-v="-1" aria-label="Previous">‹</button><button class="alt arrow" data-act="slide" data-v="1" aria-label="Next">›</button>' : ''}<button data-act="story">Send a story</button></div></div>
   ${stories.length ? `<div class="reel" id="reel" tabindex="0" role="region" aria-label="Success stories and case studies">${stories.slice(0, 12).map(card).join('')}</div><p><a href="#stories">See all stories</a></p>` : `<div class="paper"><h3>No stories yet</h3><p>Send a success story, a case study or an important update from your project. It appears here after Project Division chooses it.</p></div>`}
@@ -416,7 +427,61 @@ const guide = () => `<section id="guide"><h2 class="big2">How to Use the Portal<
   ${TYPES.map((t, i) => `<details class="fold" style="--c:${HUES[i + 1]}"><summary>${t} report</summary>${reportGuide(t)}</details>`).join('')}
   <h3 class="mid">Contact Project Division</h3><p class="contact" translate="no">${(D.contact || '').split(';').map(l => l.trim()).filter(Boolean).map(esc).join('<br>')}</p><p>Project Division, Bangladesh Academy for Rural Development (BARD), Kotbari, Cumilla</p></section>`;
 /* The Help button opens the Home page at the guidelines. */
-const toTop = () => { const g = location.hash === '#help' && !R && $('guide'); if (g) g.scrollIntoView(); else scrollTo(0, 0); };
+const toTop = () => { const g = location.hash === '#help' && !R && $('guide'); if (g) g.scrollIntoView(); else if (!R && talkAt() && innerWidth <= 700) main.scrollIntoView(); else scrollTo(0, 0); };
+
+/* ---------- Help messages ---------- */
+/* Each project has one conversation between its team and Project Division. The address #messages/P7 opens one, and the emails use it. */
+const VIDEO = 'https://drive.google.com/file/d/15q8pLtCywwoAk6PeEa_v2Vk8BJ5uVXt-/view';
+const FILM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>', SAYS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="currentColor"/></svg>';
+const talkTo = () => D.projects.filter(p => (p.active && p.mine) || division());
+const talkAt = () => { const [page, id] = location.hash.slice(1).split('/'); if (page !== 'messages') return null; const mine = talkTo(); return id || (!division() && mine.length === 1 ? mine[0].id : ''); };
+const seenKey = id => 'seen ' + D.me.email + ' ' + id, fromTeam = t => t.side !== 'Project Division';
+const unread = t => division() ? fromTeam(t) && !t.closed : !fromTeam(t) && kept.get(seenKey(t.projectId)) !== t.id;
+const unreadTalks = () => D.talks.filter(unread);
+const clock = s => { const [h, m] = s.slice(11, 16).split(':'); return day(s) + ', ' + (h % 12 || 12) + ':' + m + (h < 12 ? ' AM' : ' PM'); };
+function drawDock() {
+  const n = D ? unreadTalks().length : 0, here = D && !R && talkAt() !== null;
+  $('dock').hidden = here;
+  $('dock').innerHTML = `<a class="film" href="${VIDEO}" target="_blank" rel="noopener" aria-label="Tutorial video">${FILM}<span>Tutorial video</span></a>` +
+    (D ? `<a href="#messages" aria-label="${division() ? 'Help messages' : 'Ask for help'}">${SAYS}<span class="say">${division() ? 'Help messages' : 'Ask for help'}</span>${n ? `<span class="count">${n}</span>` : ''}</a>` : '');
+}
+const talkLinks = () => `<div class="row"><a class="btn alt" href="${VIDEO}" target="_blank" rel="noopener">Watch the tutorial video</a><a class="btn alt" href="#help">Read the guidelines</a></div>`;
+function messagesPage() {
+  const id = talkAt(), mine = talkTo(), x = mine.find(p => p.id === id);
+  const back = V.cameFrom ? '<p><button class="link" data-act="talkReport">Back to the report</button></p>' : '';
+  if (id && !x) return `<h1>This conversation is not open to this account</h1><p>You are signed in as <b translate="no">${esc(D.me.email)}</b>. Sign out, then sign in with the Google email that Project Division has approved for this project.</p><div class="row"><button data-act="out">Sign out</button><a class="btn alt" href="#home">Go to Home</a></div>`;
+  if (x) {
+    const both = division() && x.mine;
+    return `${back}${division() || mine.length > 1 ? '<p><a href="#messages">All conversations</a></p>' : ''}<div class="top"><div><h1 class="long" translate="no">${esc(x.name)}</h1><p class="mute" style="margin:0">${division() ? 'Your answer goes to this project’s team by email, and stays here.' : 'Write your question here. Project Division answers on this page, and you get an email.'}</p></div></div>
+    <section class="talk"><div id="talk" role="log" aria-label="Messages" tabindex="0"></div><form id="askForm"><label for="ask">${division() ? 'Your answer' : 'Your question'}</label><textarea id="ask" maxlength="3000" required>${esc(store.get('ask ' + D.me.email + ' ' + x.id))}</textarea>
+      <div class="row"><button>${both ? 'Send as Project Division' : 'Send'}</button>${both ? '<button class="alt" name="asTeam" value="1">Send as the project team</button>' : ''}<button type="button" class="alt" id="talkDone" data-act="talkDone" hidden>No answer needed</button></div></form></section>${division() ? '' : `<div class="talk-more">${talkLinks()}</div>`}`;
+  }
+  if (!mine.length) return '<h1>Ask for help</h1><p>No project is assigned to you yet. Please contact Project Division.</p>';
+  const talk = p => D.talks.find(t => t.projectId === p.id), rows = mine.filter(p => !division() || talk(p)).map(p => ({ p, t: talk(p) })).sort((a, b) => !!(b.t && unread(b.t)) - !!(a.t && unread(a.t)) || (b.t?.at || '').localeCompare(a.t?.at || ''));
+  const rest = mine.filter(p => p.active && !talk(p));
+  return `${back}<div class="top"><div><h1>${division() ? 'Help messages' : 'Ask for help'}</h1><p class="mute" style="margin:0">${division() ? 'Questions from the project teams. Any Project Division officer can answer.' : 'Choose the project your question is about.'}</p></div>${division() ? '' : talkLinks()}</div>
+  ${rows.length ? `<div class="list">${rows.map(({ p, t }) => `<div class="item"><div class="pic">${tile(p.name)}<h3>${esc(p.name)}</h3></div><div>${!t ? '<small>No messages yet</small>' : (unread(t) ? `<span class="tag Returned">${division() ? 'Waiting for an answer' : 'New answer'}</span>` : `<span class="tag">${!division() ? (fromTeam(t) ? 'Question sent' : 'Answered') : fromTeam(t) ? 'No answer needed' : 'Answered'}</span>`) + `<small>${clock(t.at)}</small>`}</div><a class="btn alt" href="#messages/${esc(p.id)}">Open</a></div>`).join('')}</div>` : '<div class="paper"><h3>No questions yet</h3><p>When a project team asks for help, the question appears here and an email goes to the Project Division inbox.</p></div>'}
+  ${division() && rest.length ? `<div class="q"><label for="talkNew">Write to a project team</label><select id="talkNew"><option value="">Choose a project</option>${rest.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></div>` : ''}`;
+}
+let talkTimer, talkTurns = 0;
+/* Shows the messages of the open conversation, then looks for new ones while the page is in view. */
+function drawTalk(id, list) {
+  const box = $('talk'), last = list.at(-1); if (!box || talkAt() !== id) return;
+  const html = list.map(m => `<div class="msg ${m.mine ? 'me' : ''}"><b translate="no">${m.name ? esc(m.name) : 'Project Division'}</b><p translate="no">${esc(m.text)}</p><small>${clock(m.at)}</small></div>`).join('') || `<p class="mute">${division() ? 'No messages yet.' : 'No messages yet. Write your question below.'}</p>`;
+  if (V.talkHtml !== html || !box.childElementCount || box.dataset.wait) { delete box.dataset.wait; V.talkHtml = html; box.innerHTML = html; box.scrollTop = box.scrollHeight; }
+  const i = D.talks.findIndex(t => t.projectId === id); if (i >= 0) D.talks.splice(i, 1);
+  if (last) { D.talks.push({ projectId: id, id: last.id, at: last.at, side: last.side, closed: last.closed }); if (last.side === 'Project Division') kept.set(seenKey(id), last.id); }
+  const done = $('talkDone'); done.hidden = !division() || !last || !fromTeam(last) || last.closed; done.dataset.id = last?.id || '';
+}
+async function openTalk(quiet) {
+  clearTimeout(talkTimer); const id = D && !R && talkAt(); if (!id || !$('talk')) return;
+  if (!quiet) { talkTurns = 0; $('talk').dataset.wait = 1; $('talk').innerHTML = '<p class="mute">Loading…</p>'; }
+  try { if (!document.hidden) { const { list } = await api('getMessages', { projectId: id }); if (D) drawTalk(id, list); } }
+  catch (e) { if (!quiet && $('talk') && talkAt() === id) $('talk').innerHTML = `<p class="red">${esc(e.message)}</p><p><button class="alt" data-act="talkAgain">Try again</button></p>`; }
+  // After a quarter of an hour it rests until the person comes back to the page.
+  clearTimeout(talkTimer); if (D && $('talk') && talkTurns++ < 30) talkTimer = setTimeout(() => openTalk(true), 30000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('talk')) { talkTurns = 0; openTalk(true); } });
 
 /* ---------- Pages ---------- */
 const division = () => D.me.role === 'Project Division';
@@ -432,14 +497,15 @@ function draw() {
   document.body.classList.remove('welcome');
   if (V.plan && !D.projects.some(p => p.id === V.plan)) V.plan = null;
   const list = pages(), asked = location.hash.slice(1).replace('highlights', 'stories'), admin = D.me.admin && (asked === 'admin' || ADMIN.some(p => p[0] === asked));
-  const here = admin ? (asked === 'admin' ? 'budgets' : asked) : list.some(p => p[0] === asked) ? asked : list[0][0];
+  const here = asked.split('/')[0] === 'messages' ? 'messages' : admin ? (asked === 'admin' ? 'budgets' : asked) : list.some(p => p[0] === asked) ? asked : list[0][0];
   $('nav').innerHTML = list.map(([id, t]) => `<a href="#${id}" ${!R && id === (admin ? 'admin' : here) ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   $('who').innerHTML = `<span translate="no">${esc(D.me.name || D.me.email)}</span><button class="link" data-act="out">Sign out</button>`;
   const sub = admin ? `<nav class="sub" aria-label="Admin panel">${ADMIN.map(([id, t]) => `<a href="#${id}" ${id === here ? 'aria-current="page"' : ''}>${t}</a>`).join('')}</nav>` : '';
-  main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.plan ? planPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, stories: highlightsPage, board, plans: plansPage, ministry: ministryPage, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
+  main.innerHTML = R ? reportPage() : V.info ? infoPage() : V.plan ? planPage() : V.story ? storyPage() : V.read ? readPage() : sub + { home: homePage, help: homePage, messages: messagesPage, stories: highlightsPage, board, plans: plansPage, ministry: ministryPage, mine: minePage, budgets: budgetsPage, projects: projectsPage, people: peoplePage, setup: setupPage }[here]();
   budgetChanged(); loadPhotos();
   if ($('msheet')) paper();
   if ($('money')) drawMoney();
+  drawDock(); if ($('talk')) openTalk();
   if ($('gantt')) { openPlan(V.info?.id || V.plan); drawPlan(); }
 }
 
@@ -1696,6 +1762,9 @@ async function pump() {
 
 /* ---------- Clicks and typing ---------- */
 const acts = {
+  talkAgain: () => openTalk(),
+  talkReport: () => { history.replaceState(null, '', division() ? '#board' : '#mine'); return openReport(...V.cameFrom); },
+  talkDone: async b => { const id = talkAt(), { list } = await api('closeMessage', { projectId: id, id: b.dataset.id }); drawTalk(id, list); toast('Marked as needing no answer.'); },
   mword: () => saveAs(wordFile($('msheet')), fileName() + '.docx'),
   mexcel: () => saveAs(excelFile($('msheet')), fileName() + '.xlsx'),
   mmake: () => makeReport(),
@@ -1845,7 +1914,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 main.addEventListener('input', e => {
   if (e.target.matches('.person input')) return picked(e.target.closest('.picker'));
   if (e.target.closest('#gantt')) return planInput(e.target);
-  const t = e.target, id = t.dataset.q; if (t.form?.id === 'budgetForm') budgetChanged(); if (!id) return;
+  const t = e.target, id = t.dataset.q; if (t.id === 'ask') { V.sendId = null; return store.set('ask ' + D.me.email + ' ' + talkAt(), t.value); } if (t.form?.id === 'budgetForm') budgetChanged(); if (!id) return;
   if (t.dataset.r) { const q = R.questions.find(x => x.id === id); rowsOf(q)[t.dataset.r][t.dataset.c] = t.value; retotal(q); }
   else { R.answers[id] = t.value; if (id === 'directors' && $('f-reporter-q')) redraw(R.questions.find(q => q.id === 'reporter')); R.questions.forEach(q => { if (q.showIf?.id === id) $('f-' + q.id + '-q').hidden = !shown(q); }); }
   if (R.errors[id]) { delete R.errors[id]; const box = $('f-' + id + '-q'); box.classList.remove('bad'); box.querySelector('.err').remove(); t.removeAttribute('aria-invalid'); }
@@ -1856,6 +1925,7 @@ main.addEventListener('change', e => {
   const t = e.target;
   if (R) refuseCost(t);
   if (t.dataset.from) return pickSource(t);
+  if (t.id === 'talkNew') { if (t.value) location.hash = '#messages/' + t.value; return; }
   if (t.id === 'again') { R.again = t.checked; return; }
   if (t.closest('#gantt')) { if (t.id === 'g-done') drawPlan(); return; }
   if (t.matches('.cal select')) { calendar(t.closest('.month'), +t.value); return; }
@@ -1890,6 +1960,14 @@ main.addEventListener('change', e => {
 main.addEventListener('submit', e => {
   e.preventDefault(); const f = new FormData(e.target), o = Object.fromEntries(f);
   busy(e.submitter || e.target.querySelector('button'), async () => {
+    if (e.target.id === 'askForm') {
+      const id = talkAt(), text = $('ask').value.trim(); if (!text) return toast('Write your message first.');
+      // The same number goes with every try, so a message is never kept twice.
+      V.sendId = V.sendId || 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+      const key = 'ask ' + D.me.email + ' ' + id, { list } = await api('sendMessage', { projectId: id, id: V.sendId, text, asTeam: e.submitter?.name === 'asTeam' });
+      V.sendId = null; store.set(key, null); talkTurns = 0; if (talkAt() === id && $('ask')) { $('ask').value = ''; drawTalk(id, list); }
+      return toast(division() ? 'Sent.' : 'Sent. You will get an email when Project Division answers.');
+    }
     if (e.target.id === 'storyForm') {
       const s = V.story, r = await api('saveStory', { id: s.id, projectId: o.projectId, kind: o.kind, title: o.title, text: o.text, photo: (s.newPhoto || '').split(',')[1] || '', removePhoto: !!s.removePhoto, visible: e.submitter?.value !== 'save' });
       await reload(); V.story = V.read = null; draw(); scrollTo(0, 0); return toast(r.status === 'Shown' ? 'This story is shown now.' : 'Saved. Project Division will choose whether to show it.');
@@ -1916,7 +1994,7 @@ main.addEventListener('submit', e => {
     V.edit = null; await reload(); draw(); toast('Saved.');
   });
 });
-addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave() || !await keepPlan()) return; await leave(); const had = R; R = null; V.edit = V.info = V.plan = V.story = V.read = null; store.set('open', null); if (had) await reload(); draw(); toTop(); }));
+addEventListener('hashchange', () => busy(null, async () => { if (!D || !canLeave() || !await keepPlan()) return; await leave(); const had = R; V.sendId = null; V.cameFrom = talkAt() === null ? null : had ? [had.projectId, had.type, had.period.id] : V.cameFrom; R = null; V.edit = V.info = V.plan = V.story = V.read = null; store.set('open', null); if (had) await reload(); draw(); toTop(); }));
 addEventListener('beforeunload', e => { if (!demo && (dirty || G?.dirty || G?.busy || (R && uploading()))) e.preventDefault(); });
 
 /* ---------- Bangla ---------- */
@@ -1928,6 +2006,16 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'Tutorial video': 'টিউটোরিয়াল ভিডিও', 'Help messages': 'সহায়তা বার্তা', 'Ask for help': 'সহায়তা নিন', 'Watch the tutorial video': 'টিউটোরিয়াল ভিডিও দেখুন', 'Read the guidelines': 'নির্দেশিকা পড়ুন',
+  'This conversation is not open to this account': 'এই অ্যাকাউন্টে এই আলোচনাটি খোলা যাবে না', 'You are signed in as': 'আপনি প্রবেশ করেছেন:', '. Sign out, then sign in with the Google email that Project Division has approved for this project.': '। সাইন আউট করে, এই প্রকল্পের জন্য প্রকল্প বিভাগ যে গুগল ইমেইল অনুমোদন করেছে সেটি দিয়ে আবার প্রবেশ করুন।', 'Go to Home': 'হোমে যান',
+  'All conversations': 'সব আলোচনা', 'Your answer goes to this project’s team by email, and stays here.': 'আপনার উত্তর এই প্রকল্পের টিমের কাছে ইমেইলে যাবে এবং এখানেও থাকবে।', 'Write your question here. Project Division answers on this page, and you get an email.': 'আপনার প্রশ্ন এখানে লিখুন। প্রকল্প বিভাগ এই পাতাতেই উত্তর দেবে এবং আপনি ইমেইল পাবেন।',
+  'Messages': 'বার্তা', 'Your answer': 'আপনার উত্তর', 'Your question': 'আপনার প্রশ্ন', 'Send': 'পাঠান', 'Send as Project Division': 'প্রকল্প বিভাগের পক্ষে পাঠান', 'Send as the project team': 'প্রকল্প টিমের পক্ষে পাঠান', 'No answer needed': 'উত্তরের প্রয়োজন নেই',
+  'No project is assigned to you yet. Please contact Project Division.': 'আপনার জন্য এখনো কোনো প্রকল্প নির্ধারণ করা হয়নি। প্রকল্প বিভাগের সঙ্গে যোগাযোগ করুন।', 'Questions from the project teams. Any Project Division officer can answer.': 'প্রকল্প টিমগুলোর প্রশ্ন। প্রকল্প বিভাগের যেকোনো কর্মকর্তা উত্তর দিতে পারেন।', 'Choose the project your question is about.': 'যে প্রকল্প নিয়ে প্রশ্ন, সেটি বেছে নিন।',
+  'No messages yet': 'এখনো কোনো বার্তা নেই', 'No messages yet.': 'এখনো কোনো বার্তা নেই।', 'No messages yet. Write your question below.': 'এখনো কোনো বার্তা নেই। নিচে আপনার প্রশ্ন লিখুন।', 'Waiting for an answer': 'উত্তরের অপেক্ষায়', 'New answer': 'নতুন উত্তর', 'Question sent': 'প্রশ্ন পাঠানো হয়েছে', 'Answered': 'উত্তর দেওয়া হয়েছে',
+  'No questions yet': 'এখনো কোনো প্রশ্ন নেই', 'When a project team asks for help, the question appears here and an email goes to the Project Division inbox.': 'কোনো প্রকল্প টিম সহায়তা চাইলে প্রশ্নটি এখানে দেখা যাবে এবং প্রকল্প বিভাগের ইমেইলে একটি বার্তা যাবে।', 'Write to a project team': 'কোনো প্রকল্প টিমকে লিখুন',
+  'Marked as needing no answer.': 'উত্তরের প্রয়োজন নেই হিসেবে চিহ্নিত হয়েছে।', 'Write your message first.': 'আগে আপনার বার্তা লিখুন।', 'Sent.': 'পাঠানো হয়েছে।', 'Sent. You will get an email when Project Division answers.': 'পাঠানো হয়েছে। প্রকল্প বিভাগ উত্তর দিলে আপনি ইমেইল পাবেন।',
+  '1 question from a project team is waiting for an answer.': 'প্রকল্প টিমের ১টি প্রশ্ন উত্তরের অপেক্ষায় আছে।', 'Project Division has answered your question.': 'প্রকল্প বিভাগ আপনার প্রশ্নের উত্তর দিয়েছে।', 'Open the messages': 'বার্তা খুলুন',
+  'That message is too long. Please keep it under 3,000 characters.': 'বার্তাটি বেশি বড়। ৩,০০০ অক্ষরের মধ্যে লিখুন।', 'That message could not be sent. Please refresh the page and try again.': 'বার্তাটি পাঠানো যায়নি। পাতাটি রিফ্রেশ করে আবার চেষ্টা করুন।',
   'For this financial year only, not for the whole duration. Entered by Project Division.': 'শুধু চলতি অর্থবছরের বাজেট, পুরো মেয়াদকালের নয়। প্রকল্প বিভাগ দিয়েছে।',
   'Choose a project to set its team': 'টিম ঠিক করতে প্রকল্প বেছে নিন', 'Choose a project…': 'প্রকল্প বেছে নিন…', 'Choose from the faculty list': 'ফ্যাকাল্টি তালিকা থেকে বেছে নিন', 'Projects of this person': 'এই ব্যক্তির প্রকল্পসমূহ',
   'Choose each project whose reports this person can fill in and submit.': 'এই ব্যক্তি যেসব প্রকল্পের প্রতিবেদন পূরণ ও জমা দিতে পারবেন সেগুলো বেছে নিন।', 'Add another project': 'আরেকটি প্রকল্প যোগ করুন',
@@ -1987,6 +2075,8 @@ const BN = {
 };
 /* Sentences with a name, a date or a number in them. */
 const DAY = '\\d{1,2} [A-Z][a-z]+ \\d{4}', SAY = [
+  [/^(\d+) questions from project teams are waiting for an answer\.$/, a => `প্রকল্প টিমগুলোর ${bnNum(a)}টি প্রশ্ন উত্তরের অপেক্ষায় আছে।`],
+  [new RegExp(`^(${DAY}), (\\d+:\\d\\d) ([AP]M)$`), (a, b, c) => `${when(a)}, ${bnNum(b)} ${c}`],
   [/^No yearly targets, so left out: (\d+)$/, a => 'বছরভিত্তিক লক্ষ্যমাত্রা নেই, তাই বাদ: ' + bnNum(a)], [/^(\d{4}-\d\d) to (\d{4}-\d\d)$/, (a, b) => `${bnNum(a)} থেকে ${bnNum(b)}`],
   [/^(\d+) of (\d+) projects are in this report\.$/, (a, b) => `${bnNum(b)}টি প্রকল্পের মধ্যে ${bnNum(a)}টি এই প্রতিবেদনে আছে।`], [/^(\d+) more reports? (?:is|are) waiting for your review and not counted\.$/, a => `আরও ${bnNum(a)}টি প্রতিবেদন আপনার পর্যালোচনার অপেক্ষায় আছে, গণনা করা হয়নি।`],
   [/^No report for this period: (\d+)$/, a => 'এই সময়ের প্রতিবেদন নেই: ' + bnNum(a)], [/^Some months are missing: (\d+)$/, a => 'কিছু মাসের তথ্য নেই: ' + bnNum(a)], [/^Spent more than the budget, please check: (\d+)$/, a => 'বাজেটের চেয়ে বেশি ব্যয়, মিলিয়ে দেখুন: ' + bnNum(a)],
@@ -2051,7 +2141,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20261231112605';
+const BUILD = '20270101150625';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
@@ -2061,7 +2151,7 @@ async function newest(always) {
   // The address holds the version already asked for, so the page never reloads twice for the same one.
   if (!build || build <= BUILD || new URLSearchParams(location.search).get('v') === build) return;
   const go = () => { location.replace(location.pathname + '?v=' + build + location.hash); return new Promise(() => {}); };
-  const typing = R?.canEdit || V.edit || V.info || V.plan || V.story || $('budgetForm') || $('setupForm') || $('msheet') || $('rnote');
+  const typing = R?.canEdit || V.edit || V.info || V.plan || V.story || $('ask')?.value || $('budgetForm') || $('setupForm') || $('msheet') || $('rnote');
   if (!typing && !dirty && !uploading()) return go();
   $('fresh').innerHTML = R?.canEdit ? '<span>The portal has been updated.</span><button>Save my draft and update</button>' : '<span>The portal has been updated. Save your changes here first.</span><button>Update now</button>'; $('fresh').hidden = false;
   $('fresh').querySelector('button').onclick = e => busy(e.target, async () => { if (!canLeave()) return; await leave(); await go(); });
@@ -2070,10 +2160,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) newe
 setInterval(() => { if (!document.hidden) newest(); }, 180000);
 
 /* ---------- Sign in ---------- */
-function signOut(message) { token = null; D = R = G = null; U = []; V.info = V.plan = null; dirty = false; clearTimeout(saveTimer); store.set('token', null); store.set('open', null); store.set('unsaved', null); window.google?.accounts?.id.disableAutoSelect(); signInPage(message); }
+function signOut(message) { token = null; D = R = G = null; U = []; V.info = V.plan = V.cameFrom = null; dirty = false; clearTimeout(saveTimer); store.set('token', null); store.set('open', null); store.set('unsaved', null); window.google?.accounts?.id.disableAutoSelect(); signInPage(message); }
 async function signInPage(message) {
   $('nav').innerHTML = $('who').innerHTML = '';
-  document.body.classList.add('welcome');
+  document.body.classList.add('welcome'); clearTimeout(talkTimer); drawDock();
   main.innerHTML = `<div class="hello"><img class="crest" src="logo.png" alt="Bangladesh Academy for Rural Development, Cumilla"><div><p class="who">Project Division, Bangladesh Academy for Rural Development (BARD)</p><h1>Send your project reports in one place</h1><p>Sign in with the Google email the Project Division has approved for you.</p><p class="red" id="msg">${esc(message)}</p><div id="google" style="min-height:44px">Loading sign-in…</div><p class="notice">${NOTICE}</p></div></div>${panorama()}`;
   if (demo) { $('google').innerHTML = `<div class="row">${demo.people.map(p => `<button data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}</div>`; return; }
   if (!API_URL) { $('google').innerHTML = '<p>This website is not connected yet. Add the Apps Script address near the top of index.html.</p>'; return; }
@@ -2098,7 +2188,7 @@ async function start() {
   await reload();
   const open = JSON.parse(store.get('open') || 'null');
   if (open) try { return await openReport(...open); } catch { store.set('open', null); }
-  draw(); if (location.hash === '#help') toTop();
+  draw(); if (location.hash === '#help' || talkAt()) toTop();
 }
 newest(true);
 if (demo) { $('demo').hidden = false; $('demo').innerHTML = `<span>Preview with your real project names and budgets. The people, reports and all figures in them are made-up examples. Nothing is saved or sent.</span>${demo.people.map(p => `<button class="link" data-act="signin" data-v="${esc(p[0])}">${esc(p[1])}</button>`).join('')}`; acts.signin({ dataset: { v: demo.people[0][0] } }); }
