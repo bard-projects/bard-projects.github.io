@@ -331,7 +331,7 @@ function homePage() {
   const figures = [[live.length, all ? 'Active projects' : 'Your projects'], ...(all ? [[(+total(live.map(p => p.budget)) || 0).toLocaleString('en-IN'), 'Approved budget, lakh taka']] : [[open.length, 'Reports to send now']]), [sent.length, 'Reports received'], [stories.length, 'Success stories']];
   const recent = [...sent].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 5);
   return `<div class="banner"><div><p class="mute">Welcome</p><h1 class="${(D.me.name || D.me.email).length > 24 ? 'long' : ''}" translate="no">${esc(D.me.name || D.me.email)}</h1>${lines.map(l => `<p>${esc(l)}</p>`).join('')}
-    <div class="row" style="margin-top:18px">${all ? '<a class="btn" href="#board">See all reports</a>' : ''}${!mine.length ? '' : all ? '<button class="alt" data-act="view" data-v="director" data-to="#mine">Go to my projects</button>' : '<a class="btn" href="#mine">Go to my projects</a>'}</div></div>${scene('boat')}</div>
+    <div class="row" style="margin-top:18px">${all ? '<a class="btn" href="#board">See all reports</a>' : ''}${!mine.length || (all && !D.me.officer) ? '' : all ? '<button class="alt" data-act="view" data-v="director" data-to="#mine">Go to my projects</button>' : '<a class="btn" href="#mine">Go to my projects</a>'}</div></div>${scene('boat')}</div>
   <div class="figures">${figures.map(([n, t], i) => `<div style="--c:${HUES[i]}"><b>${n}</b><span>${t}</span></div>`).join('')}</div>
   ${all ? '<section id="money" translate="no"></section>' : ''}
   ${asks ? `<div class="hint"><p>${all ? asks === 1 ? '1 question from a project team is waiting for an answer.' : asks + ' questions from project teams are waiting for an answer.' : 'Project Division has answered your question.'}</p><a class="btn" href="#messages">Open the messages</a></div>` : ''}
@@ -2013,6 +2013,7 @@ const when = s => bnNum(String(s).replace(/Quarter (\d)/g, (_, n) => ['১ম', 
   .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g, m => monthBn(m)).replace(/ to /g, ' থেকে '));
 const WORD = { Monthly: 'মাসিক', Quarterly: 'কোয়ার্টারভিত্তিক', 'Six-monthly': 'ষাণ্মাসিক', monthly: 'মাসিক', quarterly: 'কোয়ার্টারভিত্তিক', 'monthly and quarterly': 'মাসিক ও কোয়ার্টারভিত্তিক', approved: 'অনুমোদিত', revised: 'সংশোধিত' };
 const BN = {
+  'Project Division view only': 'শুধু প্রকল্প বিভাগের ভিউ', 'Emails of officers who do not get the Project Director view. Put a comma between two emails.': 'যেসব কর্মকর্তা প্রকল্প পরিচালকের ভিউ পাবেন না, তাঁদের ইমেইল। একাধিক হলে মাঝে কমা দিন।',
   'Choose a view': 'ভিউ বেছে নিন', 'Project Director': 'প্রকল্প পরিচালক', 'You are not in the team of any project, so there is nothing to show in this view.': 'আপনি কোনো প্রকল্পের টিমে নেই, তাই এই ভিউতে দেখানোর মতো কিছু নেই।',
   'This conversation is not in the Project Director view': 'এই আলোচনাটি প্রকল্প পরিচালকের ভিউতে নেই', 'Open it as Project Division': 'প্রকল্প বিভাগ হিসেবে খুলুন',
   'Tutorial video': 'টিউটোরিয়াল ভিডিও', 'Help messages': 'সহায়তা বার্তা', 'Ask for help': 'সহায়তা নিন', 'Watch the tutorial video': 'টিউটোরিয়াল ভিডিও দেখুন', 'Read the guidelines': 'নির্দেশিকা পড়ুন',
@@ -2150,7 +2151,7 @@ setLang();
 
 /* ---------- New versions ---------- */
 /* Browsers keep a copy of this page for some minutes, so it asks for the newest one itself. The release step fills in BUILD. */
-const BUILD = '20270101153003';
+const BUILD = '20270101153439';
 let checked = 0;
 async function newest(always) {
   if (demo || (!always && Date.now() - checked < 60000)) return;
